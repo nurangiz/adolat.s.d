@@ -1,15 +1,38 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
+const REPO_DATA_DIR = path.join(__dirname, '..', 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? path.join('/tmp', 'adolat_data') : REPO_DATA_DIR;
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+// On Vercel, copy initial seed files into writable /tmp/adolat_data once per warm instance
+if (IS_VERCEL && fs.existsSync(REPO_DATA_DIR)) {
+  try {
+    const files = fs.readdirSync(REPO_DATA_DIR);
+    for (const file of files) {
+      if (file.endsWith('.json')) {
+        const src = path.join(REPO_DATA_DIR, file);
+        const dst = path.join(DATA_DIR, file);
+        if (!fs.existsSync(dst)) {
+          fs.copyFileSync(src, dst);
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Vercel seed copy error:', err.message);
+  }
+}
+
 class Store {
   constructor(filename, initialData = []) {
+    this.filename = filename;
     this.filePath = path.join(DATA_DIR, filename);
+    this.seedPath = path.join(REPO_DATA_DIR, filename);
+    this.initialData = initialData;
     this.data = initialData;
     this.load();
   }
@@ -19,17 +42,25 @@ class Store {
       if (fs.existsSync(this.filePath)) {
         const content = fs.readFileSync(this.filePath, 'utf8');
         this.data = JSON.parse(content || '[]');
+      } else if (fs.existsSync(this.seedPath)) {
+        const content = fs.readFileSync(this.seedPath, 'utf8');
+        this.data = JSON.parse(content || '[]');
+        this.save();
       } else {
+        this.data = Array.isArray(this.initialData) ? [...this.initialData] : [];
         this.save();
       }
     } catch (err) {
       console.error(`Error loading ${this.filePath}:`, err.message);
-      this.data = [];
+      this.data = Array.isArray(this.initialData) ? [...this.initialData] : [];
     }
   }
 
   save() {
     try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
       const tempPath = this.filePath + '.tmp';
       fs.writeFileSync(tempPath, JSON.stringify(this.data, null, 2), 'utf8');
       fs.renameSync(tempPath, this.filePath);
@@ -85,7 +116,6 @@ class Store {
   }
 }
 
-// Initial Data seeds for News
 const initialNews = [
   {
     id: 'news-1',
@@ -125,7 +155,6 @@ const initialNews = [
   }
 ];
 
-// Initial Seed Questions (Shaffof savol-javoblar, qizil savol va yashil admin javoblari bilan)
 const initialQuestions = [
   {
     id: 'q-1',
@@ -169,7 +198,7 @@ const initialAdmin = [
     fullName: 'Partiya Bosh Administratori',
     phone: '+998 71 233 12 88',
     role: 'admin',
-    passwordHash: '$2b$10$n54uKLfBNy60zEncMK6KXeb09bpZOfDqx7ujmBFhBsLK6usDdJWKy', // admin123
+    passwordHash: '$2b$10$n54uKLfBNy60zEncMK6KXeb09bpZOfDqx7ujmBFhBsLK6usDdJWKy',
     deviceInfo: 'Tizim Boshqaruvi',
     createdAt: new Date().toISOString()
   }
@@ -188,5 +217,6 @@ module.exports = {
   questionsStore,
   newsStore,
   notificationsStore,
-  botSessionsStore
+  botSessionsStore,
+  DATA_DIR
 };

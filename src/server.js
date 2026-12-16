@@ -10,15 +10,18 @@ const {
   appealsStore,
   questionsStore,
   newsStore,
-  notificationsStore
+  notificationsStore,
+  botSessionsStore
 } = require('./db');
 const {
   initBot,
+  handleTelegramUpdate,
   addAdminChatId,
   notifyAdminsNewAppeal,
   notifyAdminsNewQuestion,
   notifyAdminsNewsLike,
-  sendReplyToCitizenTelegram
+  sendReplyToCitizenTelegram,
+  sendStatusNoticeToCitizenTelegram
 } = require('./bot');
 const { generateLegalAIResponse } = require('./ai');
 
@@ -27,11 +30,20 @@ const server = http.createServer(app);
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// Server-Sent Events (SSE) for Realtime Updates to Admin & Users
+function isValidAdminSecret(code, forPanel = false) {
+  if (!code || typeof code !== 'string') return false;
+  const trimmed = code.trim();
+  if (forPanel) {
+    return config.ADMIN_PANEL_SECRET_CODES.includes(trimmed);
+  }
+  return trimmed === config.ADMIN_SECRET_CODE || config.ADMIN_PANEL_SECRET_CODES.includes(trimmed);
+}
+
+// Server-Sent Events (SSE)
 let sseClients = [];
 
 function broadcastEvent(eventData) {
@@ -49,11 +61,9 @@ app.get('/api/events', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders();
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
   sseClients.push(res);
-
-  // Initial ping
   res.write(`data: ${JSON.stringify({ type: 'CONNECTED' })}\n\n`);
 
   req.on('close', () => {
@@ -61,15 +71,19 @@ app.get('/api/events', (req, res) => {
   });
 });
 
-// Authentication Helpers
+// Authentication Middlewares
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
-  if (!token) return res.status(401).json({ success: false, message: 'Avtorizatsiya talab etiladi!' });
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Avtorizatsiya talab etiladi!' });
+  }
 
   jwt.verify(token, config.JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ success: false, message: 'Yaroqsiz token!' });
+    if (err) {
+      return res.status(403).json({ success: false, message: 'Sessiya eskirgan yoki yaroqsiz. Qaytadan kiring!' });
+    }
     req.user = user;
     next();
   });
@@ -85,9 +99,22 @@ function requireAdmin(req, res, next) {
   });
 }
 
+function signUserToken(user, adminPanelUnlocked = false) {
+  return jwt.sign(
+    {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      fullName: user.fullName,
+      adminPanelUnlocked: Boolean(adminPanelUnlocked && user.role === 'admin')
+    },
+    config.JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+}
+
 // ----------------- AUTH ROUTES ----------------- //
 
-// Register
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { username, fullName, phone, password, role, adminSecretCode } = req.body;
@@ -96,18 +123,26 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Barcha majburiy maydonlarni to‘ldiring!' });
     }
 
-    const existing = usersStore.findOne(u => u.username.toLowerCase() === username.toLowerCase());
+    const existing = usersStore.findOne(u => u.username.toLowerCase() === username.toLowerCase().trim());
     if (existing) {
-      return res.status(400).json({ success: false, message: 'Bu foydalanuvchi nomi (login) allaqachon mavjud! Boshqa nom tanlang yoki tizimga kiring.' });
+      return res.status(400).json({
+        success: false,
+        message: 'Bu foydalanuvchi nomi (login) allaqachon mavjud! Boshqa nom tanlang yoki tizimga kiring.'
+      });
     }
 
     let userRole = 'citizen';
+    let unlocked = false;
 
     if (role === 'admin') {
-      if (adminSecretCode !== config.ADMIN_SECRET_CODE) {
-        return res.status(403).json({ success: false, message: 'Maxsus adminlik kodi noto‘g‘ri! Rasmiy kodsiz admin bo‘lib ro‘yxatdan o‘tolmaysiz.' });
+      if (!isValidAdminSecret(adminSecretCode, false)) {
+        return res.status(403).json({
+          success: false,
+          message: 'Maxfiy adminlik kodi noto‘g‘ri! Rasmiy kodsiz admin bo‘lib ro‘yxatdan o‘tolmaysiz.'
+        });
       }
       userRole = 'admin';
+      unlocked = true;
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -120,10 +155,9 @@ app.post('/api/auth/register', async (req, res) => {
       passwordHash,
       role: userRole,
       deviceInfo: req.headers['user-agent'] || 'Brauzer',
-      ip: req.ip || req.connection.remoteAddress
+      ip: req.ip || ''
     });
 
-    // Notify admins about new user
     notificationsStore.insert({
       type: 'NEW_USER',
       title: 'Yangi foydalanuvchi ro‘yxatdan o‘tdi',
@@ -132,13 +166,12 @@ app.post('/api/auth/register', async (req, res) => {
       createdAt: new Date().toISOString()
     });
 
-    broadcastEvent({ type: 'USER_REGISTERED', user: { id: newUser.id, username: newUser.username, fullName: newUser.fullName, role: newUser.role } });
+    broadcastEvent({
+      type: 'USER_REGISTERED',
+      user: { id: newUser.id, username: newUser.username, fullName: newUser.fullName, role: newUser.role }
+    });
 
-    const token = jwt.sign(
-      { id: newUser.id, username: newUser.username, role: newUser.role, fullName: newUser.fullName },
-      config.JWT_SECRET,
-      { expiresIn: '30d' }
-    );
+    const token = signUserToken(newUser, unlocked);
 
     res.json({
       success: true,
@@ -149,20 +182,19 @@ app.post('/api/auth/register', async (req, res) => {
         username: newUser.username,
         fullName: newUser.fullName,
         phone: newUser.phone,
-        role: newUser.role
+        role: newUser.role,
+        adminPanelUnlocked: unlocked
       }
     });
-
   } catch (err) {
     console.error('Register error:', err);
     res.status(500).json({ success: false, message: 'Serverda xatolik yuz berdi!' });
   }
 });
 
-// Login
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password, adminSecretCode, requireSecretCode } = req.body;
 
     if (!username || !password) {
       return res.status(400).json({ success: false, message: 'Login va parolni kiriting!' });
@@ -178,17 +210,23 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Foydalanuvchi nomi yoki parol noto‘g‘ri!' });
     }
 
-    // Update last login & device
+    let unlocked = false;
+    if (requireSecretCode) {
+      if (user.role !== 'admin') {
+        return res.status(403).json({ success: false, message: 'Ushbu akkauntda adminlik huquqi mavjud emas!' });
+      }
+      if (!isValidAdminSecret(adminSecretCode, true)) {
+        return res.status(403).json({ success: false, message: 'Maxfiy admin kodi noto‘g‘ri! Admin paneliga kirish rad etildi.' });
+      }
+      unlocked = true;
+    }
+
     usersStore.update(user.id, {
       lastLogin: new Date().toISOString(),
       lastDevice: req.headers['user-agent'] || 'Brauzer'
     });
 
-    const token = jwt.sign(
-      { id: user.id, username: user.username, role: user.role, fullName: user.fullName },
-      config.JWT_SECRET,
-      { expiresIn: '30d' }
-    );
+    const token = signUserToken(user, unlocked);
 
     res.json({
       success: true,
@@ -199,37 +237,79 @@ app.post('/api/auth/login', async (req, res) => {
         username: user.username,
         fullName: user.fullName,
         phone: user.phone,
-        role: user.role
+        role: user.role,
+        adminPanelUnlocked: unlocked
       }
     });
-
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ success: false, message: 'Serverda xatolik yuz berdi!' });
   }
 });
 
-// Get Current User Profile
+// Verify secret code specifically for Admin Panel access (NEVER exposes the code)
+app.post('/api/admin/verify-code', (req, res) => {
+  const { adminSecretCode } = req.body;
+  if (!isValidAdminSecret(adminSecretCode, true)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Maxfiy kod noto‘g‘ri! Admin paneliga kirish rad etildi.'
+    });
+  }
+
+  // If caller already sent a valid admin JWT, refresh token with adminPanelUnlocked: true
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, config.JWT_SECRET);
+      if (decoded && decoded.role === 'admin') {
+        const user = usersStore.findById(decoded.id) || decoded;
+        const refreshedToken = signUserToken(user, true);
+        return res.json({
+          success: true,
+          message: 'Maxfiy kod tasdiqlandi! Admin paneli ochildi.',
+          token: refreshedToken,
+          user: {
+            id: user.id,
+            username: user.username,
+            fullName: user.fullName,
+            phone: user.phone || '',
+            role: 'admin',
+            adminPanelUnlocked: true
+          }
+        });
+      }
+    } catch (e) {
+      // ignore invalid old token
+    }
+  }
+
+  return res.json({
+    success: true,
+    message: 'Maxfiy kod tasdiqlandi!'
+  });
+});
+
 app.get('/api/auth/me', authenticateToken, (req, res) => {
   const user = usersStore.findById(req.user.id);
-  if (!user) return res.status(404).json({ success: false, message: 'Foydalanuvchi topilmadi!' });
-
+  const current = user || req.user;
   res.json({
     success: true,
     user: {
-      id: user.id,
-      username: user.username,
-      fullName: user.fullName,
-      phone: user.phone,
-      role: user.role,
-      createdAt: user.createdAt
+      id: current.id,
+      username: current.username,
+      fullName: current.fullName,
+      phone: current.phone || '',
+      role: current.role,
+      adminPanelUnlocked: Boolean(req.user.adminPanelUnlocked),
+      createdAt: current.createdAt
     }
   });
 });
 
 // ----------------- FUQAROLAR MUROJAATI (APPEALS) ----------------- //
 
-// Create Appeal (Fuqaro murojaat yo'llaydi)
 app.post('/api/appeals', async (req, res) => {
   try {
     const { fullName, phone, email, address, region, subject, message, userId } = req.body;
@@ -247,17 +327,15 @@ app.post('/api/appeals', async (req, res) => {
       subject: subject ? subject.trim() : 'Umumiy murojaat',
       message: message.trim(),
       userId: userId || null,
-      status: 'new', // new | in_progress | answered
+      status: 'new',
       adminReply: '',
       repliedAt: null,
       repliedBy: null,
       source: 'web'
     });
 
-    // Notify admins via Telegram
     notifyAdminsNewAppeal(newAppeal);
 
-    // Save notification
     notificationsStore.insert({
       type: 'NEW_APPEAL',
       title: 'Yangi murojaat qabul qilindi',
@@ -266,7 +344,6 @@ app.post('/api/appeals', async (req, res) => {
       createdAt: new Date().toISOString()
     });
 
-    // Broadcast realtime event
     broadcastEvent({ type: 'NEW_APPEAL', appeal: newAppeal });
 
     res.json({
@@ -274,32 +351,28 @@ app.post('/api/appeals', async (req, res) => {
       message: 'Murojaatingiz muvaffaqiyatli qabul qilindi va ko‘rib chiqish uchun yuborildi!',
       appeal: newAppeal
     });
-
   } catch (err) {
     console.error('Error creating appeal:', err);
     res.status(500).json({ success: false, message: 'Murojaatni saqlashda xatolik yuz berdi.' });
   }
 });
 
-// Get All Appeals (Admin)
 app.get('/api/appeals', requireAdmin, (req, res) => {
   const appeals = appealsStore.getAll();
   res.json({ success: true, appeals });
 });
 
-// Get Citizen's own appeals
 app.get('/api/appeals/my', authenticateToken, (req, res) => {
   const myAppeals = appealsStore.filter(a => String(a.userId) === String(req.user.id));
   res.json({ success: true, appeals: myAppeals });
 });
 
-// Admin reply to appeal
 app.post('/api/appeals/:id/reply', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { replyText, status = 'answered' } = req.body;
 
-    if (!replyText) {
+    if (!replyText || !String(replyText).trim()) {
       return res.status(400).json({ success: false, message: 'Javob matnini kiriting!' });
     }
 
@@ -308,19 +381,18 @@ app.post('/api/appeals/:id/reply', requireAdmin, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Murojaat topilmadi!' });
     }
 
+    const cleanReply = String(replyText).trim();
     const updated = appealsStore.update(id, {
-      adminReply: replyText,
-      status: status,
+      adminReply: cleanReply,
+      status: status || 'answered',
       repliedAt: new Date().toISOString(),
       repliedBy: req.user.fullName || 'Partiya Ma’muriyati'
     });
 
-    // If appeal had telegramChatId, notify citizen on Telegram
     if (appeal.telegramChatId) {
-      await sendReplyToCitizenTelegram(appeal.telegramChatId, appeal, replyText);
+      await sendReplyToCitizenTelegram(appeal.telegramChatId, appeal, cleanReply);
     }
 
-    // Add user notification if appeal had userId
     if (appeal.userId) {
       notificationsStore.insert({
         type: 'APPEAL_ANSWERED',
@@ -336,104 +408,102 @@ app.post('/api/appeals/:id/reply', requireAdmin, async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Javob muvaffaqiyatli saqlangandi va fuqaroga yetkazildi!',
+      message: 'Javob muvaffaqiyatli saqlandi va fuqaroga yetkazildi!',
       appeal: updated
     });
-
   } catch (err) {
     console.error('Error replying to appeal:', err);
     res.status(500).json({ success: false, message: 'Javob yuborishda xatolik yuz berdi.' });
   }
 });
 
-// Update Appeal Status (Admin)
-app.post('/api/appeals/:id/status', requireAdmin, (req, res) => {
+const APPEAL_STATUS_LABELS = {
+  new: '🔴 Yangi',
+  accepted: '🔵 Qabul qilindi',
+  in_progress: '🟡 Ko‘rib chiqilmoqda',
+  returned: '🟠 Qaytarib yuborildi (to‘ldirish uchun)',
+  answered: '🟢 Javob berilgan',
+  rejected: '⛔ Rad etildi'
+};
+
+app.post('/api/appeals/:id/status', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
-    const validStatuses = ['new', 'in_progress', 'answered', 'rejected'];
+    const { status, note } = req.body;
+    const validStatuses = Object.keys(APPEAL_STATUS_LABELS);
+
     if (!validStatuses.includes(status)) {
-      return res.status(400).json({ success: false, message: 'Noto\'g\'ri holat!' });
+      return res.status(400).json({ success: false, message: 'Noto‘g‘ri murojaat holati!' });
     }
+
     const appeal = appealsStore.findById(id);
-    if (!appeal) return res.status(404).json({ success: false, message: 'Murojaat topilmadi!' });
-    const updated = appealsStore.update(id, { status });
+    if (!appeal) {
+      return res.status(404).json({ success: false, message: 'Murojaat topilmadi!' });
+    }
+
+    const updates = {
+      status,
+      statusUpdatedBy: req.user.fullName || 'Administrator',
+      statusUpdatedAt: new Date().toISOString()
+    };
+    if (note && String(note).trim()) {
+      updates.adminReply = String(note).trim();
+      updates.repliedAt = new Date().toISOString();
+      updates.repliedBy = req.user.fullName || 'Partiya Ma’muriyati';
+    }
+
+    const updated = appealsStore.update(id, updates);
+    const statusLabel = APPEAL_STATUS_LABELS[status];
+
+    if (appeal.telegramChatId) {
+      await sendStatusNoticeToCitizenTelegram(appeal.telegramChatId, appeal, statusLabel);
+      if (note && String(note).trim()) {
+        await sendReplyToCitizenTelegram(appeal.telegramChatId, appeal, String(note).trim());
+      }
+    }
+
+    if (appeal.userId) {
+      notificationsStore.insert({
+        type: 'APPEAL_STATUS_UPDATED',
+        title: `Murojaat holati: ${statusLabel}`,
+        message: `"${appeal.subject}" murojaatingiz holati "${statusLabel}" ga o‘zgartirildi.`,
+        appealId: appeal.id,
+        userId: appeal.userId,
+        createdAt: new Date().toISOString()
+      });
+    }
+
     broadcastEvent({ type: 'APPEAL_STATUS_UPDATED', appeal: updated });
-    res.json({ success: true, message: 'Murojaat holati yangilandi!', appeal: updated });
+    res.json({ success: true, message: `Murojaat holati "${statusLabel}" ga yangilandi!`, appeal: updated });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Xatolik yuz berdi.' });
+    console.error('Status update error:', err);
+    res.status(500).json({ success: false, message: 'Holatni yangilashda xatolik yuz berdi.' });
   }
 });
 
-// Delete Appeal (Admin)
 app.delete('/api/appeals/:id', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
     const appeal = appealsStore.findById(id);
-    if (!appeal) return res.status(404).json({ success: false, message: 'Murojaat topilmadi!' });
+    if (!appeal) {
+      return res.status(404).json({ success: false, message: 'Murojaat topilmadi!' });
+    }
     appealsStore.delete(id);
     broadcastEvent({ type: 'APPEAL_DELETED', id });
-    res.json({ success: true, message: 'Murojaat o\'chirildi!' });
+    res.json({ success: true, message: 'Murojaat tizimdan o‘chirildi!' });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'O\'chirishda xatolik yuz berdi.' });
+    res.status(500).json({ success: false, message: 'O‘chirishda xatolik yuz berdi.' });
   }
 });
 
-// Delete Question (Admin)
-app.delete('/api/questions/:id', requireAdmin, (req, res) => {
-  try {
-    const { id } = req.params;
-    const q = questionsStore.findById(id);
-    if (!q) return res.status(404).json({ success: false, message: 'Savol topilmadi!' });
-    questionsStore.delete(id);
-    broadcastEvent({ type: 'QUESTION_DELETED', id });
-    res.json({ success: true, message: 'Savol o\'chirildi!' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'O\'chirishda xatolik yuz berdi.' });
-  }
-});
+// ----------------- ADOLAT YURIDIK AI ----------------- //
 
-// Delete News (Admin)
-app.delete('/api/news/:id', requireAdmin, (req, res) => {
-  try {
-    const { id } = req.params;
-    const n = newsStore.findById(id);
-    if (!n) return res.status(404).json({ success: false, message: 'Yangilik topilmadi!' });
-    newsStore.delete(id);
-    broadcastEvent({ type: 'NEWS_DELETED', id });
-    res.json({ success: true, message: 'Yangilik o\'chirildi!' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'O\'chirishda xatolik yuz berdi.' });
-  }
-});
-
-// Admin send message to citizen via Telegram bot
-app.post('/api/admin/bot-reply', requireAdmin, async (req, res) => {
-  try {
-    const { chatId, message } = req.body;
-    if (!chatId || !message) {
-      return res.status(400).json({ success: false, message: 'Chat ID va xabar matni kiritilishi shart!' });
-    }
-    const { sendReplyToCitizenTelegram } = require('./bot');
-    const fakeAppeal = { id: 'admin', subject: 'Muloqot', fullName: 'Fuqaro' };
-    await sendReplyToCitizenTelegram(chatId, fakeAppeal, message);
-    res.json({ success: true, message: `Xabar Telegram orqali yuborildi!` });
-  } catch (err) {
-    console.error('Bot reply error:', err);
-    res.status(500).json({ success: false, message: 'Xabar yuborishda xatolik yuz berdi.' });
-  }
-});
-
-// ----------------- ADOLAT YURIDIK AI KONSULTATSIYASI ----------------- //
-
-// AI ga har qanday huquqiy savol berish
 app.post('/api/ai/ask', async (req, res) => {
   try {
     const { questionText } = req.body;
     if (!questionText || questionText.trim().length < 3) {
       return res.status(400).json({ success: false, message: 'Savolingizni to‘liqroq yozing.' });
     }
-
     const aiResult = generateLegalAIResponse(questionText);
     res.json(aiResult);
   } catch (err) {
@@ -442,7 +512,6 @@ app.post('/api/ai/ask', async (req, res) => {
   }
 });
 
-// Admin uchun: Berilgan savolga AI orqali yuridik xulosa tayyorlash
 app.post('/api/ai/draft-answer', requireAdmin, async (req, res) => {
   try {
     const { questionId } = req.body;
@@ -450,7 +519,6 @@ app.post('/api/ai/draft-answer', requireAdmin, async (req, res) => {
     if (!q) {
       return res.status(404).json({ success: false, message: 'Savol topilmadi!' });
     }
-
     const aiResult = generateLegalAIResponse(q.questionText);
     res.json({
       success: true,
@@ -463,28 +531,68 @@ app.post('/api/ai/draft-answer', requireAdmin, async (req, res) => {
   }
 });
 
-// Admin Telegram ID ulab qo'yish
+// ----------------- ADMIN TELEGRAM & BOT USERS ----------------- //
+
 app.post('/api/admin/telegram-chat', requireAdmin, async (req, res) => {
   try {
     const { chatId } = req.body;
     if (!chatId) {
       return res.status(400).json({ success: false, message: 'Telegram Chat ID kiritilmadi!' });
     }
-
     const added = addAdminChatId(chatId);
     if (added) {
       res.json({ success: true, message: `Telegram ID ${chatId} tizimga ulandi! Xabarnoma yuborildi.` });
     } else {
-      res.status(400).json({ success: false, message: 'Noto‘g‘ri Chat ID (bot ID sini kiritmang, o‘zingizning shaxsiy Telegram ID ingizni kiriting)!' });
+      res.status(400).json({
+        success: false,
+        message: 'Noto‘g‘ri Chat ID (bot ID sini emas, o‘zingizning shaxsiy Telegram ID ingizni kiriting)!'
+      });
     }
   } catch (err) {
     res.status(500).json({ success: false, message: 'Xatolik yuz berdi.' });
   }
 });
 
-// ----------------- SHAFFOF SAVOL-JAVOBLAR (Q&A KODEKSLAR) ----------------- //
+app.get('/api/admin/bot-users', requireAdmin, (req, res) => {
+  const botUsers = botSessionsStore.getAll();
+  res.json({ success: true, botUsers });
+});
 
-// Get all public questions
+app.post('/api/admin/bot-reply', requireAdmin, async (req, res) => {
+  try {
+    const { chatId, message } = req.body;
+    if (!chatId || !message || !String(message).trim()) {
+      return res.status(400).json({ success: false, message: 'Chat ID va xabar matni kiritilishi shart!' });
+    }
+    const fakeAppeal = { id: 'admin', subject: 'Muloqot', fullName: 'Hurmatli fuqaro' };
+    const tgRes = await sendReplyToCitizenTelegram(chatId, fakeAppeal, String(message).trim());
+    if (tgRes && tgRes.ok) {
+      res.json({ success: true, message: 'Xabar Telegram bot orqali foydalanuvchiga yuborildi!' });
+    } else {
+      res.status(400).json({
+        success: false,
+        message: `Telegramga yuborib bo‘lmadi: ${tgRes?.description || tgRes?.error || 'Noma’lum xato'}`
+      });
+    }
+  } catch (err) {
+    console.error('Bot reply error:', err);
+    res.status(500).json({ success: false, message: 'Xabar yuborishda xatolik yuz berdi.' });
+  }
+});
+
+// Telegram webhook route (for Vercel / production webhook mode)
+app.post('/api/telegram/webhook', async (req, res) => {
+  try {
+    await handleTelegramUpdate(req.body);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Webhook error:', err);
+    res.status(200).json({ ok: false });
+  }
+});
+
+// ----------------- SHAFFOF SAVOL-JAVOBLAR (Q&A) ----------------- //
+
 app.get('/api/questions', (req, res) => {
   const { category } = req.query;
   let questions = questionsStore.getAll();
@@ -493,7 +601,6 @@ app.get('/api/questions', (req, res) => {
     questions = questions.filter(q => q.category.toLowerCase() === category.toLowerCase());
   }
 
-  // Sanitize: Shaxsiy ma'lumotlar oshkor etilmaydi, faqat anonim citizenLabel ko'rsatiladi
   const sanitized = questions.map(q => ({
     id: q.id,
     category: q.category,
@@ -509,7 +616,6 @@ app.get('/api/questions', (req, res) => {
   res.json({ success: true, questions: sanitized });
 });
 
-// Post a new Question (Fuqaro savol beradi)
 app.post('/api/questions', authenticateToken, async (req, res) => {
   try {
     const { category, questionText } = req.body;
@@ -518,21 +624,19 @@ app.post('/api/questions', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Kodeks sohasi va savol matnini to‘liq kiriting!' });
     }
 
-    // Generate anonymous label for citizen to protect identity
     const citizenLabel = `Fuqaro #${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newQuestion = questionsStore.insert({
       userId: req.user.id,
       category: category.trim(),
-      citizenLabel: citizenLabel,
+      citizenLabel,
       questionText: questionText.trim(),
-      status: 'pending', // pending | answered
+      status: 'pending',
       answerText: '',
       answeredBy: '',
       answeredAt: null
     });
 
-    // Notify admins via Telegram
     notifyAdminsNewQuestion(newQuestion);
 
     notificationsStore.insert({
@@ -550,20 +654,18 @@ app.post('/api/questions', authenticateToken, async (req, res) => {
       message: 'Savolingiz qabul qilindi! Partiya huquqshunoslari ko‘rib chiqqach, yashil javob shaklida e’lon qilinadi.',
       question: newQuestion
     });
-
   } catch (err) {
     console.error('Error posting question:', err);
     res.status(500).json({ success: false, message: 'Savolni yuborishda xatolik yuz berdi.' });
   }
 });
 
-// Admin Answer Question
 app.post('/api/questions/:id/answer', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { answerText } = req.body;
 
-    if (!answerText) {
+    if (!answerText || !String(answerText).trim()) {
       return res.status(400).json({ success: false, message: 'Javob matnini kiriting!' });
     }
 
@@ -572,17 +674,21 @@ app.post('/api/questions/:id/answer', requireAdmin, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Savol topilmadi!' });
     }
 
+    const cleanAnswer = String(answerText).trim();
     const updated = questionsStore.update(id, {
-      answerText: answerText.trim(),
+      answerText: cleanAnswer,
       status: 'answered',
       answeredBy: req.user.fullName || 'Adolat SDP Yuridik Maslahatchisi (Admin)',
       answeredAt: new Date().toISOString()
     });
 
-    // Notify original asker on Telegram if applicable
     if (question.telegramChatId) {
-      // Send Telegram notification
-      // Handled if chatId present
+      const tgAns = {
+        id: question.id,
+        fullName: question.citizenLabel || 'Fuqaro',
+        subject: question.category
+      };
+      await sendReplyToCitizenTelegram(question.telegramChatId, tgAns, cleanAnswer);
     }
 
     broadcastEvent({ type: 'QUESTION_ANSWERED', question: updated });
@@ -592,22 +698,34 @@ app.post('/api/questions/:id/answer', requireAdmin, async (req, res) => {
       message: 'Javob yashil rangda savol kartasiga joylashtirildi!',
       question: updated
     });
-
   } catch (err) {
     console.error('Error answering question:', err);
     res.status(500).json({ success: false, message: 'Javob berishda xatolik yuz berdi.' });
   }
 });
 
-// ----------------- YANGILIKLAR (NEWS & LIKES) ----------------- //
+app.delete('/api/questions/:id', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const q = questionsStore.findById(id);
+    if (!q) {
+      return res.status(404).json({ success: false, message: 'Savol topilmadi!' });
+    }
+    questionsStore.delete(id);
+    broadcastEvent({ type: 'QUESTION_DELETED', id });
+    res.json({ success: true, message: 'Savol o‘chirildi!' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'O‘chirishda xatolik yuz berdi.' });
+  }
+});
 
-// Get News
+// ----------------- YANGILIKLAR VA KONTENT (NEWS & CONTENT) ----------------- //
+
 app.get('/api/news', (req, res) => {
   const news = newsStore.getAll();
   res.json({ success: true, news });
 });
 
-// Add News (Admin)
 app.post('/api/news', requireAdmin, (req, res) => {
   try {
     const { title, category, summary, content, imageUrl } = req.body;
@@ -616,12 +734,18 @@ app.post('/api/news', requireAdmin, (req, res) => {
       return res.status(400).json({ success: false, message: 'Sarlavha va matn kiritilishi shart!' });
     }
 
+    const defaultImg = 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80';
+    const cleanImg = imageUrl && String(imageUrl).trim() ? String(imageUrl).trim() : defaultImg;
+
     const newPost = newsStore.insert({
-      title: title.trim(),
-      category: category ? category.trim() : 'Partiya hayoti',
-      summary: summary ? summary.trim() : (content.slice(0, 150) + '...'),
-      content: content.trim(),
-      imageUrl: imageUrl || 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
+      title: String(title).trim(),
+      category: category && String(category).trim() ? String(category).trim() : 'Partiya hayoti',
+      summary: summary && String(summary).trim()
+        ? String(summary).trim()
+        : (String(content).trim().slice(0, 160) + (String(content).trim().length > 160 ? '...' : '')),
+      content: String(content).trim(),
+      imageUrl: cleanImg,
+      author: req.user.fullName || 'Partiya Ma’muriyati',
       date: new Date().toISOString().split('T')[0],
       likesCount: 0,
       likedUsers: []
@@ -631,17 +755,58 @@ app.post('/api/news', requireAdmin, (req, res) => {
 
     res.json({
       success: true,
-      message: 'Yangilik e’lon qilindi!',
+      message: 'Kontent saytda muvaffaqiyatli e’lon qilindi!',
       post: newPost
     });
-
   } catch (err) {
     console.error('Error adding news:', err);
-    res.status(500).json({ success: false, message: 'Yangilik qo‘shishda xatolik yuz berdi.' });
+    res.status(500).json({ success: false, message: 'Kontent qo‘shishda xatolik yuz berdi.' });
   }
 });
 
-// Like News (Fuqaro like bosadi, adminga xabar boradi)
+app.put('/api/news/:id', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = newsStore.findById(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Kontent topilmadi!' });
+    }
+    const { title, category, summary, content, imageUrl } = req.body;
+    const updates = {};
+    if (title) updates.title = String(title).trim();
+    if (category) updates.category = String(category).trim();
+    if (content) {
+      updates.content = String(content).trim();
+      if (!summary) {
+        updates.summary = updates.content.slice(0, 160) + (updates.content.length > 160 ? '...' : '');
+      }
+    }
+    if (summary) updates.summary = String(summary).trim();
+    if (imageUrl !== undefined && String(imageUrl).trim()) updates.imageUrl = String(imageUrl).trim();
+
+    const updated = newsStore.update(id, updates);
+    broadcastEvent({ type: 'NEWS_UPDATED', post: updated });
+    res.json({ success: true, message: 'Kontent yangilandi!', post: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Kontentni yangilashda xatolik.' });
+  }
+});
+
+app.delete('/api/news/:id', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const n = newsStore.findById(id);
+    if (!n) {
+      return res.status(404).json({ success: false, message: 'Yangilik topilmadi!' });
+    }
+    newsStore.delete(id);
+    broadcastEvent({ type: 'NEWS_DELETED', id });
+    res.json({ success: true, message: 'Kontent o‘chirildi!' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'O‘chirishda xatolik yuz berdi.' });
+  }
+});
+
 app.post('/api/news/:id/like', async (req, res) => {
   try {
     const { id } = req.params;
@@ -653,6 +818,7 @@ app.post('/api/news/:id/like', async (req, res) => {
     }
 
     newsItem.likesCount = (newsItem.likesCount || 0) + 1;
+    newsItem.likedUsers = newsItem.likedUsers || [];
     if (userId && !newsItem.likedUsers.includes(userId)) {
       newsItem.likedUsers.push(userId);
     }
@@ -661,18 +827,12 @@ app.post('/api/news/:id/like', async (req, res) => {
       likedUsers: newsItem.likedUsers
     });
 
-    // Notify admins via Telegram
     let citizenUser = null;
-    if (userId) {
-      citizenUser = usersStore.findById(userId);
-    }
-    if (!citizenUser && userName) {
-      citizenUser = { fullName: userName };
-    }
+    if (userId) citizenUser = usersStore.findById(userId);
+    if (!citizenUser && userName) citizenUser = { fullName: userName };
 
     notifyAdminsNewsLike(newsItem, citizenUser);
 
-    // Save notification
     notificationsStore.insert({
       type: 'NEWS_LIKE',
       title: 'Yangilikka like bosildi',
@@ -693,7 +853,6 @@ app.post('/api/news/:id/like', async (req, res) => {
       likesCount: newsItem.likesCount,
       message: 'Like qabul qilindi!'
     });
-
   } catch (err) {
     console.error('Error liking news:', err);
     res.status(500).json({ success: false, message: 'Like bosishda xatolik yuz berdi.' });
@@ -702,10 +861,8 @@ app.post('/api/news/:id/like', async (req, res) => {
 
 // ----------------- ADMIN DASHBOARD & STATS ----------------- //
 
-// Admin User List (Ro'yxatdan o'tgan barcha odamlarni eslab qolish)
 app.get('/api/admin/users', requireAdmin, (req, res) => {
   const users = usersStore.getAll().map(u => {
-    // Collect user questions and appeals count
     const userAppeals = appealsStore.filter(a => String(a.userId) === String(u.id));
     const userQuestions = questionsStore.filter(q => String(q.userId) === String(u.id));
 
@@ -726,7 +883,6 @@ app.get('/api/admin/users', requireAdmin, (req, res) => {
   res.json({ success: true, users });
 });
 
-// Admin Stats
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
   const users = usersStore.getAll();
   const appeals = appealsStore.getAll();
@@ -743,19 +899,19 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
     totalQuestions: questions.length,
     answeredQuestions: questions.filter(q => q.status === 'answered').length,
     totalNews: news.length,
-    totalLikes: news.reduce((acc, curr) => acc + (curr.likesCount || 0), 0)
+    totalLikes: news.reduce((acc, curr) => acc + (curr.likesCount || 0), 0),
+    botUsersCount: botSessionsStore.getAll().length
   };
 
   res.json({ success: true, stats });
 });
 
-// Admin Notifications
 app.get('/api/admin/notifications', requireAdmin, (req, res) => {
   const notifications = notificationsStore.getAll().slice(0, 50);
   res.json({ success: true, notifications });
 });
 
-// ----------------- HEALTH & KEEP-ALIVE ("SERVER UHLAB QOLMASIN") ----------------- //
+// ----------------- HEALTH & KEEP-ALIVE ----------------- //
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -764,7 +920,7 @@ app.get('/api/health', (req, res) => {
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     telegramBot: 'Active (@AdolatSD_bot)',
-    storage: 'Persistent OK'
+    storage: process.env.VERCEL ? 'Serverless (/tmp)' : 'Persistent Local JSON'
   });
 });
 
@@ -776,38 +932,28 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
 
-// Global Error Handler to prevent crash
 app.use((err, req, res, next) => {
   console.error('[Unhandled Server Error]:', err);
   res.status(500).json({ success: false, message: 'Server ichki xatoligi yuz berdi.' });
 });
 
-process.on('uncaughtException', (err) => {
-  console.error('[CRITICAL UNCAUGHT EXCEPTION]:', err);
-});
-
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('[UNHANDLED PROMISE REJECTION]:', reason);
-});
-
-// Keep-alive self-ping interval so server never sleeps
-setInterval(() => {
-  http.get(`http://localhost:${config.PORT}/api/health`, (res) => {
-    // healthy ping
-  }).on('error', () => {
-    // local warm-up
+if (require.main === module) {
+  process.on('uncaughtException', (err) => {
+    console.error('[CRITICAL UNCAUGHT EXCEPTION]:', err);
   });
-}, 5 * 60 * 1000); // Har 5 daqiqada o'zini uyg'oq ushlab turadi
 
-// Start Telegram Bot
-if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  process.on('unhandledRejection', (reason) => {
+    console.error('[UNHANDLED PROMISE REJECTION]:', reason);
+  });
+
+  setInterval(() => {
+    http.get(`http://localhost:${config.PORT}/api/health`, () => {}).on('error', () => {});
+  }, 5 * 60 * 1000);
+
   initBot((event) => {
     broadcastEvent(event);
   });
-}
 
-// Start Server if run directly
-if (require.main === module) {
   server.listen(config.PORT, () => {
     console.log(`=======================================================`);
     console.log(`🏛  ${config.PARTY_NAME}`);

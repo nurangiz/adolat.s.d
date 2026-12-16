@@ -2,8 +2,13 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Shaffof Savol-Javoblar (Kodekslar) - "Adolat" SDP</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#B71C1C">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
@@ -14,7 +19,7 @@
   <div class="bg-red-950 text-red-100 text-xs py-2 px-4 border-b border-red-900">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
       <div class="flex items-center space-x-4">
-        <span class="flex items-center"><i class="fas fa-balance-scale mr-1.5 text-red-400"></i> "Kuch â€” adolatda!"</span>
+        <span class="flex items-center"><i class="fas fa-balance-scale mr-1.5 text-red-400"></i> "Kuch — adolatda!"</span>
         <span class="hidden md:inline text-red-400">|</span>
         <span class="hidden md:inline"><i class="fas fa-headset mr-1.5 text-red-400"></i> Ishonch telefoni: <b>+998 (71) 233-12-88</b></span>
       </div>
@@ -29,16 +34,16 @@
 
   <!-- Header -->
   <header class="bg-white sticky top-0 z-40 shadow-sm border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20">
-        <a href="/" class="flex items-center space-x-3 group">
-          <div class="w-12 h-12 bg-red-700 text-white rounded-xl flex items-center justify-center shadow-md group-hover:bg-red-800 transition">
-            <i class="fas fa-scale-balanced text-2xl"></i>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16 sm:h-20 gap-2">
+        <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 group shrink-0">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 bg-red-700 text-white rounded-xl flex items-center justify-center shadow-md group-hover:bg-red-800 transition">
+            <i class="fas fa-scale-balanced text-lg sm:text-2xl"></i>
           </div>
           <div>
-            <div class="text-xs uppercase tracking-wider text-red-700 font-extrabold">Oâ€˜zbekiston</div>
-            <div class="text-xl font-black text-slate-900 leading-tight">"ADOLAT" SDP</div>
-            <div class="text-xs text-slate-500 font-medium">Sotsial-demokratik partiyasi</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-red-700 font-extrabold">O‘zbekiston</div>
+            <div class="text-sm sm:text-xl font-black text-slate-900 leading-tight">"ADOLAT" SDP</div>
+            <div class="hidden sm:block text-xs text-slate-500 font-medium">Sotsial-demokratik partiyasi</div>
           </div>
         </a>
 
@@ -52,7 +57,7 @@
           <a href="/cabinet.html" class="text-slate-600 hover:text-red-700 transition py-1">Shaxsiy kabinet</a>
         </nav>
 
-        <div id="nav-auth-section" class="flex items-center space-x-2"></div>
+        <div id="nav-auth-section" class="flex items-center space-x-1.5"></div>
       </div>
     </div>
   </header>
@@ -66,92 +71,67 @@
         </span>
         <h1 class="text-2xl sm:text-3xl font-black">Shaffof Huquqiy Savol-Javoblar Portali</h1>
         <p class="text-slate-300 text-xs sm:text-sm">
-          Fuqaroning shaxsi sir tutiladi. Yozilgan savol <b>qizil rangda</b>, partiya rasmiy javobi esa <b>yashil rangda</b> eâ€™lon qilinadi.
+          Fuqaroning shaxsi sir tutiladi. Yozilgan savol <b>qizil rangda</b>, partiya rasmiy javobi esa <b>yashil rangda</b> e’lon qilinadi.
         </p>
       </div>
 
-      <!-- ADOLAT YURIDIK AI INTERACTIVE CONSULTANT -->
       <div class="bg-gradient-to-r from-red-950 via-slate-800 to-red-950 p-5 rounded-2xl border border-red-700/50 shadow-xl max-w-4xl mx-auto">
         <div class="flex items-center space-x-3 mb-3">
-          <div class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center text-xl shadow">
+          <div class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center text-xl shadow shrink-0">
             <i class="fas fa-robot text-yellow-300"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center">
-              Adolat Yuridik Sunâ€™iy Intellekti (AI Maslahatchi)
-              <span class="ml-2 bg-emerald-500 text-white text-[10px] px-2 py-0.2 rounded-full font-bold">24/7 Onlayn</span>
+            <h3 class="text-sm font-bold text-white flex items-center flex-wrap gap-2">
+              <span>Adolat Yuridik Sun’iy Intellekti (AI Maslahatchi)</span>
+              <span class="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">24/7 Onlayn</span>
             </h3>
-            <p class="text-xs text-slate-300">Har qanday huquqiy savolingizni bering â€” Oâ€˜zbekiston qonunlari va kodekslari asosida bir zumda toâ€˜gâ€˜ri javob oling!</p>
+            <p class="text-xs text-slate-300">Har qanday huquqiy savolingizni bering — O‘zbekiston qonunlari va kodekslari asosida bir zumda to‘g‘ri javob oling!</p>
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="ai-query-input" placeholder="Masalan: Sababsiz ishdan boâ€˜shatishmoqchi, qanday huquqiy choralar koâ€˜rish mumkin?.." class="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-700 text-white text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600">
-          <button onclick="askAdolatAI()" id="btn-ask-ai" class="bg-red-700 hover:bg-red-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center justify-center shadow">
-            <i class="fas fa-wand-magic-sparkles mr-2 text-yellow-300"></i> AI dan soâ€˜rash
+          <input type="text" id="ai-query-input" placeholder="Masalan: Sababsiz ishdan bo‘shatishmoqchi, qanday huquqiy choralar ko‘rish mumkin?.." class="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-700 text-white text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600">
+          <button type="button" onclick="askAdolatAI()" id="btn-ask-ai" class="bg-red-700 hover:bg-red-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center justify-center shadow">
+            <i class="fas fa-wand-magic-sparkles mr-2 text-yellow-300"></i> AI dan so‘rash
           </button>
         </div>
 
-        <!-- AI Output Box -->
         <div id="ai-result-box" class="hidden mt-4 p-4 rounded-xl bg-slate-900/90 border border-red-600/40 text-xs text-slate-200 space-y-2">
           <div class="flex justify-between items-center text-red-400 font-bold border-b border-slate-700 pb-2">
             <span><i class="fas fa-scale-balanced mr-1.5 text-yellow-400"></i> <span id="ai-result-code">Kodeks</span></span>
-            <button onclick="document.getElementById('ai-result-box').classList.add('hidden')" class="text-slate-400 hover:text-white">&times;</button>
+            <button type="button" onclick="document.getElementById('ai-result-box').classList.add('hidden')" class="text-slate-400 hover:text-white">&times;</button>
           </div>
           <div id="ai-result-text" class="leading-relaxed whitespace-pre-line text-slate-100"></div>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- Content Container (5-6 kard bitta qatorda!) -->
+  <!-- Content Container (5-6 cards in a row) -->
   <main class="w-full max-w-[1700px] mx-auto px-3 sm:px-4 lg:px-6 py-8 flex-1">
-    
-    <!-- Action Bar: Categories Filter & Ask Question Button -->
     <div class="flex flex-col md:flex-row justify-between items-center gap-3 mb-6 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      
-      <!-- Kodekslar bo'yicha filter -->
       <div class="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 text-xs">
         <span class="font-bold text-slate-500 whitespace-nowrap mr-1"><i class="fas fa-filter text-red-600"></i> Kodekslar:</span>
-        <button onclick="filterQuestions('all', this)" class="category-filter-btn bg-red-700 text-white font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Barchasi
-        </button>
-        <button onclick="filterQuestions('Mehnat kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Mehnat kodeksi
-        </button>
-        <button onclick="filterQuestions('Fuqarolik kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Fuqarolik kodeksi
-        </button>
-        <button onclick="filterQuestions('Oila kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Oila kodeksi
-        </button>
-        <button onclick="filterQuestions('Jinoyat kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Jinoyat kodeksi
-        </button>
-        <button onclick="filterQuestions('Maâ€™muriy javobgarlik', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Maâ€™muriy
-        </button>
-        <button onclick="filterQuestions('Uy-joy qonunchiligi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">
-          Uy-joy
-        </button>
+        <button type="button" onclick="filterQuestions('all', this)" class="category-filter-btn bg-red-700 text-white font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Barchasi</button>
+        <button type="button" onclick="filterQuestions('Mehnat kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Mehnat kodeksi</button>
+        <button type="button" onclick="filterQuestions('Fuqarolik kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Fuqarolik kodeksi</button>
+        <button type="button" onclick="filterQuestions('Oila kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Oila kodeksi</button>
+        <button type="button" onclick="filterQuestions('Jinoyat kodeksi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Jinoyat kodeksi</button>
+        <button type="button" onclick="filterQuestions('Ma’muriy javobgarlik', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Ma’muriy</button>
+        <button type="button" onclick="filterQuestions('Uy-joy qonunchiligi', this)" class="category-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition">Uy-joy</button>
       </div>
 
-      <!-- Savol berish tugmasi -->
-      <button onclick="openAskQuestionModal()" class="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center justify-center whitespace-nowrap">
+      <button type="button" onclick="openAskQuestionModal()" class="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center justify-center whitespace-nowrap">
         <i class="fas fa-plus-circle mr-1.5"></i> Yangi Savol Berish
       </button>
-
     </div>
 
-    <!-- Questions Grid: Bitta qatorda 5-6 ta kard sig'adigan zamonaviy tartib! -->
     <div id="questions-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5">
       <div class="col-span-full text-center py-12 text-slate-400">
         <i class="fas fa-spinner fa-spin text-3xl"></i>
         <p class="mt-2 text-xs">Savol-javoblar yuklanmoqda...</p>
       </div>
     </div>
-
   </main>
 
   <!-- ASK QUESTION MODAL -->
@@ -159,30 +139,30 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100">
       <div class="bg-red-700 p-5 text-white flex justify-between items-center">
         <div>
-          <h3 class="text-base font-black">Huquqiy Savol Yoâ€˜llash</h3>
+          <h3 class="text-base font-black">Huquqiy Savol Yo‘llash</h3>
           <p class="text-xs text-red-100 mt-0.5">Savol bering, shaxsingiz "Fuqaro #ID" sifatida sir saqlanadi.</p>
         </div>
-        <button onclick="closeAskQuestionModal()" class="text-white/80 hover:text-white text-xl">&times;</button>
+        <button type="button" onclick="closeAskQuestionModal()" class="text-white/80 hover:text-white text-xl">&times;</button>
       </div>
 
       <form onsubmit="submitQuestion(event)" class="p-5 space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Kodeks yoki sohani tanlang:</label>
           <select id="modal-q-category" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-red-600 focus:outline-none bg-white">
-            <option value="Mehnat kodeksi">âš–ï¸ Mehnat kodeksi</option>
-            <option value="Fuqarolik kodeksi">ðŸ“œ Fuqarolik kodeksi</option>
-            <option value="Oila kodeksi">ðŸ‘¨â€ðŸ‘©â€ðŸ‘§ Oila kodeksi</option>
-            <option value="Jinoyat kodeksi">âš–ï¸ Jinoyat kodeksi</option>
-            <option value="Maâ€™muriy javobgarlik">ðŸš” Maâ€™muriy javobgarlik</option>
-            <option value="Uy-joy qonunchiligi">ðŸ  Uy-joy qonunchiligi</option>
-            <option value="Soliq va Tadbirkorlik">ðŸ’¼ Soliq va tadbirkorlik</option>
-            <option value="Boshqa huquqiy soha">ðŸ“Œ Boshqa soha</option>
+            <option value="Mehnat kodeksi">⚖️ Mehnat kodeksi</option>
+            <option value="Fuqarolik kodeksi">📜 Fuqarolik kodeksi</option>
+            <option value="Oila kodeksi">👨‍👩‍👧 Oila kodeksi</option>
+            <option value="Jinoyat kodeksi">⚖️ Jinoyat kodeksi</option>
+            <option value="Ma’muriy javobgarlik">🚔 Ma’muriy javobgarlik</option>
+            <option value="Uy-joy qonunchiligi">🏠 Uy-joy qonunchiligi</option>
+            <option value="Soliq va Tadbirkorlik">💼 Soliq va tadbirkorlik</option>
+            <option value="Boshqa huquqiy soha">📌 Boshqa soha</option>
           </select>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">
-            Savol matni (Saytda <span class="text-red-600 font-bold">qizil rangda</span> koâ€˜rinadi):
+            Savol matni (Saytda <span class="text-red-600 font-bold">qizil rangda</span> ko‘rinadi):
           </label>
           <textarea id="modal-q-text" rows="4" required placeholder="Savolingizni aniq bayon qiling..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-red-600 focus:outline-none"></textarea>
         </div>
@@ -201,74 +181,17 @@
 
   <footer class="bg-slate-950 text-slate-400 text-xs py-6 border-t border-slate-800 mt-auto">
     <div class="max-w-7xl mx-auto px-4 text-center">
-      &copy; 2026 Oâ€˜zbekiston "Adolat" sotsial-demokratik partiyasi. Barcha savol-javoblar qonun hujjatlariga asoslangan.
+      &copy; 2026 O‘zbekiston "Adolat" sotsial-demokratik partiyasi. Barcha savol-javoblar qonun hujjatlariga asoslangan.
     </div>
   </footer>
 
-  <!-- Auth Modal (Kirish / Ro'yxatdan o'tish) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-      <div class="bg-red-700 p-6 text-white relative">
-        <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-white/80 hover:text-white text-xl">&times;</button>
-        <div class="text-xs uppercase tracking-wider text-red-200 font-bold mb-1">"Adolat" SDP Raqamli Tizimi</div>
-        <h3 class="text-2xl font-black">Xush kelibsiz!</h3>
-      </div>
-      <div class="flex border-b border-slate-200 text-sm font-bold">
-        <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-3 text-center border-b-2 border-red-600 text-red-600 transition">Kirish</button>
-        <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Ro'yxatdan o'tish</button>
-      </div>
-      <div class="p-6">
-        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Login:</label>
-            <input type="text" id="login-username" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" placeholder="alisher99">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Parol:</label>
-            <input type="password" id="login-password" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
-          </div>
-          <button type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">Tizimga kirish</button>
-        </form>
-        <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5 hidden">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Rolni tanlang:</label>
-            <select id="reg-role" onchange="toggleRoleFields()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-white">
-              <option value="citizen">Oddiy Fuqaro</option>
-              <option value="admin">Partiya Rasmiy Ma'muri (Admin)</option>
-            </select>
-          </div>
-          <div id="admin-code-container" class="hidden bg-amber-50 p-3 rounded-xl border border-amber-200">
-            <label class="block text-xs font-bold text-amber-900 mb-1">Rasmiy Adminlik Kodi:</label>
-            <input type="password" id="reg-admin-code" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm" placeholder="Maxfiy kod">
-          </div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">To'liq Ism:</label><input type="text" id="reg-fullname" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Telefon:</label><input type="tel" id="reg-phone" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" placeholder="+998 90 123 45 67"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Login:</label><input type="text" id="reg-username" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Parol:</label><input type="password" id="reg-password" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></div>
-          <button type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">Ro'yxatdan o'tish</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <script src="/js/api.js"></script>
   <script>
-    async function handleLoginSubmit(e) {
-      e.preventDefault();
-      const res = await apiRequest('/auth/login', 'POST', { username: document.getElementById('login-username').value, password: document.getElementById('login-password').value });
-      if (res.success) { auth.setSession(res.token, res.user); closeAuthModal(); showToast('Xush kelibsiz!', 'success'); setTimeout(() => updateNavBar(), 300); }
-      else showToast(res.message, 'error');
-    }
-    async function handleRegisterSubmit(e) {
-      e.preventDefault();
-      const role = document.getElementById('reg-role').value;
-      const res = await apiRequest('/auth/register', 'POST', { fullName: document.getElementById('reg-fullname').value, phone: document.getElementById('reg-phone').value, username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value, role, adminSecretCode: role === 'admin' ? document.getElementById('reg-admin-code').value : '' });
-      if (res.success) { auth.setSession(res.token, res.user); closeAuthModal(); showToast("Ro'yxatdan o'tdingiz!", 'success'); setTimeout(() => updateNavBar(), 300); }
-      else showToast(res.message, 'error');
-    }
-  </script>
-  <script>
     let currentCategory = 'all';
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     async function loadQuestions(category = 'all') {
       const endpoint = category === 'all' ? '/questions' : `/questions?category=${encodeURIComponent(category)}`;
@@ -285,51 +208,45 @@
         return;
       }
 
-      // Render 5-6 cards per row cleanly
       container.innerHTML = res.questions.map(q => `
         <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm question-card flex flex-col justify-between hover:shadow-md transition">
           <div>
-            <!-- Header: Category & Citizen Anonymous Label -->
             <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
-              <span class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold px-1.5 py-0.5 rounded truncate max-w-[120px]" title="${q.category}">
-                ${q.category}
+              <span class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold px-1.5 py-0.5 rounded truncate max-w-[120px]" title="${escHtml(q.category)}">
+                ${escHtml(q.category)}
               </span>
               <span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-1.5 py-0.5 rounded-full" title="Shaxs sir tutilgan">
-                <i class="fas fa-user-secret text-slate-400 mr-0.5"></i> ${q.citizenLabel || 'Fuqaro'}
+                <i class="fas fa-user-secret text-slate-400 mr-0.5"></i> ${escHtml(q.citizenLabel || 'Fuqaro')}
               </span>
             </div>
 
-            <!-- QIZIL RANGDA SAVOL MATNI -->
             <div class="mb-3">
-              <span class="text-[9px] uppercase tracking-wider font-extrabold text-red-700 block mb-0.5">
-                Fuqaro savoli:
-              </span>
-              <p class="question-text-highlight text-xs font-semibold bg-red-50/50 p-2 rounded-lg border border-red-100 line-clamp-4 hover:line-clamp-none transition" title="${q.questionText}">
-                "${q.questionText}"
+              <span class="text-[9px] uppercase tracking-wider font-extrabold text-red-700 block mb-0.5">Fuqaro savoli:</span>
+              <p class="question-text-highlight text-xs font-semibold bg-red-50/50 p-2 rounded-lg border border-red-100 line-clamp-4 hover:line-clamp-none transition">
+                "${escHtml(q.questionText)}"
               </p>
             </div>
 
-            <!-- YASHIL RANGDA PARTIYA RASMIY JAVOBI -->
             ${q.status === 'answered' && q.answerText ? `
               <div class="admin-answer-box p-2.5 rounded-lg shadow-xs text-xs space-y-1">
                 <div class="flex items-center text-[10px] font-bold text-emerald-900">
                   <i class="fas fa-shield-check mr-1 text-emerald-600"></i> Partiya Rasmiy Javobi:
                 </div>
                 <div class="admin-answer-text text-[11px] leading-relaxed line-clamp-6 hover:line-clamp-none transition">
-                  ${q.answerText}
+                  ${escHtml(q.answerText)}
                 </div>
               </div>
             ` : `
               <div class="bg-amber-50 text-amber-800 text-[10px] p-2 rounded-lg border border-amber-200 flex items-center space-x-1.5">
                 <i class="fas fa-hourglass-half text-amber-500 animate-spin"></i>
-                <span>Partiya yuristlari tomonidan koâ€˜rib chiqilmoqda...</span>
+                <span>Partiya yuristlari tomonidan ko‘rib chiqilmoqda...</span>
               </div>
             `}
           </div>
 
           <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-400">
             <span>${new Date(q.createdAt).toLocaleDateString('uz-UZ')}</span>
-            <span class="text-emerald-700 font-bold">${q.status === 'answered' ? 'Javob berilgan âœ…' : 'Kutilmoqda'}</span>
+            <span class="text-emerald-700 font-bold">${q.status === 'answered' ? 'Javob berilgan ✅' : 'Kutilmoqda'}</span>
           </div>
         </div>
       `).join('');
@@ -346,7 +263,6 @@
       loadQuestions(category);
     }
 
-    // Ask Adolat AI
     async function askAdolatAI() {
       const input = document.getElementById('ai-query-input');
       const text = input.value.trim();
@@ -361,10 +277,10 @@
 
       const res = await apiRequest('/ai/ask', 'POST', { questionText: text });
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-2 text-yellow-300"></i> AI dan soâ€˜rash';
+      btn.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-2 text-yellow-300"></i> AI dan so‘rash';
 
       if (res.success) {
-        document.getElementById('ai-result-code').innerText = res.code || 'Oâ€˜zbekiston Qonunchiligi';
+        document.getElementById('ai-result-code').innerText = res.code || 'O‘zbekiston Qonunchiligi';
         document.getElementById('ai-result-text').innerHTML = res.answer;
         document.getElementById('ai-result-box').classList.remove('hidden');
       } else {
@@ -374,7 +290,7 @@
 
     function openAskQuestionModal() {
       if (!auth.isLoggedIn()) {
-        showToast('Savol berish uchun avval tizimga kiring yoki roâ€˜yxatdan oâ€˜ting!', 'info');
+        showToast('Savol berish uchun avval tizimga kiring yoki ro‘yxatdan o‘ting!', 'info');
         openAuthModal('register');
         return;
       }
@@ -414,4 +330,3 @@
   </script>
 </body>
 </html>
-

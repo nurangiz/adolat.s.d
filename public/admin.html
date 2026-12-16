@@ -4,17 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Boshqaruv Markazi - "Adolat" SDP</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7F1D1D">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen">
 
-  <!-- Admin Top Bar (Maxfiy kod olib tashlandi!) -->
+  <!-- Admin Top Bar -->
   <header class="bg-red-900 text-white shadow-md sticky top-0 z-40 border-b border-red-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-16">
-        
         <div class="flex items-center space-x-3">
           <div class="w-10 h-10 bg-white text-red-900 rounded-xl flex items-center justify-center font-black text-xl shadow">
             <i class="fas fa-shield-halved"></i>
@@ -22,194 +24,283 @@
           <div>
             <div class="text-sm font-black tracking-wide flex items-center">
               ADOLAT SDP ADMIN PORTAL
-              <span class="ml-2 bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider">
+              <span class="hidden sm:inline-flex ml-2 bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider items-center">
                 <i class="fas fa-lock mr-1"></i> Xavfsiz tizim
               </span>
             </div>
-            <div class="text-[11px] text-red-200">Markaziy apparat monitoring va murojaatlar boshqaruvi</div>
+            <div class="text-[11px] text-red-200 hidden sm:block">Markaziy apparat monitoring va murojaatlar boshqaruvi</div>
           </div>
         </div>
 
-        <div class="flex items-center space-x-4">
-          <a href="/" target="_blank" class="text-xs bg-red-800 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition flex items-center">
-            <i class="fas fa-globe mr-1.5"></i> Saytni koâ€˜rish
+        <div class="flex items-center space-x-3">
+          <a href="/" class="text-xs bg-red-800 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition flex items-center">
+            <i class="fas fa-globe mr-1.5"></i> <span class="hidden sm:inline">Saytni ko‘rish</span>
           </a>
-          <div id="admin-user-info" class="text-xs text-red-200 font-semibold"></div>
-          <button onclick="logoutAdmin()" class="bg-red-950 hover:bg-black text-red-200 hover:text-white p-2 rounded-lg text-xs transition" title="Chiqish">
+          <div id="admin-user-info" class="text-xs text-red-200 font-semibold hidden md:block"></div>
+          <button type="button" onclick="logoutAdmin()" class="bg-red-950 hover:bg-black text-red-200 hover:text-white px-2.5 py-2 rounded-lg text-xs transition flex items-center" title="Chiqish">
             <i class="fas fa-power-off"></i>
           </button>
         </div>
-
       </div>
     </div>
   </header>
 
-  <!-- Access Denied Screen (if not logged in) -->
-  <div id="admin-auth-guard" class="hidden max-w-md mx-auto my-16 bg-white p-8 rounded-2xl shadow-xl border border-slate-200 text-center">
-    <div class="w-16 h-16 bg-red-100 text-red-700 rounded-full flex items-center justify-center mx-auto text-3xl mb-4">
-      <i class="fas fa-user-shield"></i>
-    </div>
-    <h2 class="text-xl font-black text-slate-900 mb-2">Admin Kirish Huquqi Talab Etiladi</h2>
-    <p class="text-xs text-slate-600 mb-6 leading-relaxed">
-      Ushbu boâ€˜lim faqat Oâ€˜zbekiston "Adolat" SDP partiya administratorlari uchun moâ€˜ljallangan. Tizimga admin hisobingiz bilan kiring:
-    </p>
+  <!-- Admin Guard: Maxfiy kod qismi har doim ochiq turadi -->
+  <div id="admin-auth-guard" class="max-w-md mx-auto my-12 px-4 w-full">
+    <div class="bg-white p-7 sm:p-8 rounded-2xl shadow-xl border border-slate-200 text-center">
+      <div class="w-16 h-16 bg-red-100 text-red-700 rounded-full flex items-center justify-center mx-auto text-3xl mb-4">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <h2 class="text-xl font-black text-slate-900 mb-1.5">Admin Panelga Kirish</h2>
+      <p id="guard-subtitle" class="text-xs text-slate-600 mb-6 leading-relaxed">
+        Ushbu bo‘lim faqat partiya administratorlari uchun. Kirish uchun maxfiy adminlik kodini tasdiqlang:
+      </p>
 
-    <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Login:</label>
-        <input type="text" id="admin-login-username" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Parol:</label>
-        <input type="password" id="admin-login-password" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
-      </div>
-      <button type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 rounded-xl shadow transition text-xs flex items-center justify-center">
-        <i class="fas fa-key mr-2"></i> Admin Panelga Kirish
-      </button>
-      <div class="text-center pt-2">
+      <!-- Full Login + Secret Code Form -->
+      <form id="admin-full-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Login:</label>
+          <input type="text" id="admin-login-username" required autocomplete="username" placeholder="Admin logini" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Parol:</label>
+          <input type="password" id="admin-login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+          <label class="block text-xs font-bold text-amber-900 mb-1">
+            <i class="fas fa-key mr-1 text-amber-700"></i> Maxfiy Admin Kodi:
+          </label>
+          <input type="password" id="admin-login-secret" required autocomplete="off" placeholder="Maxfiy kodni kiriting" class="w-full px-3.5 py-2 bg-white border border-amber-300 rounded-lg text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+        </div>
+        <button type="submit" id="btn-admin-login" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow transition text-xs flex items-center justify-center">
+          <i class="fas fa-unlock-keyhole mr-2"></i> Admin Panelga Kirish
+        </button>
+      </form>
+
+      <!-- Secret Code Unlock Only (when already signed in as admin user) -->
+      <form id="admin-code-only-form" onsubmit="handleAdminCodeUnlock(event)" class="hidden space-y-4 text-left">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
+          <span>Hisob: <b id="locked-admin-name">Admin</b></span>
+          <button type="button" onclick="logoutAdmin()" class="text-red-700 hover:underline font-bold">Boshqa hisob</button>
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+          <label class="block text-xs font-bold text-amber-900 mb-1">
+            <i class="fas fa-key mr-1 text-amber-700"></i> Maxfiy Admin Kodi:
+          </label>
+          <input type="password" id="admin-unlock-secret" required autocomplete="off" placeholder="Maxfiy kodni kiriting" class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-lg text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+        </div>
+        <button type="submit" id="btn-admin-unlock" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-xl shadow transition text-xs flex items-center justify-center">
+          <i class="fas fa-shield-halved mr-2"></i> Maxfiy Kod Bilan Ochish
+        </button>
+      </form>
+
+      <div class="text-center pt-4">
         <a href="/" class="text-xs text-slate-400 hover:text-slate-600">&larr; Asosiy sahifaga qaytish</a>
       </div>
-    </form>
+    </div>
   </div>
 
   <!-- Admin Main Dashboard Content -->
-  <main id="admin-dashboard-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
-    
+  <main id="admin-dashboard-container" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full space-y-6">
+
     <!-- Top Stats Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-        <div class="w-12 h-12 bg-red-100 text-red-700 rounded-xl flex items-center justify-center text-xl">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3 sm:space-x-4">
+        <div class="w-11 h-11 bg-red-100 text-red-700 rounded-xl flex items-center justify-center text-lg shrink-0">
           <i class="fas fa-envelope-open-text"></i>
         </div>
         <div>
-          <div class="text-xs text-slate-500 font-medium">Jami Murojaatlar</div>
-          <div id="stat-total-appeals" class="text-2xl font-black text-slate-900">0</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Jami Murojaatlar</div>
+          <div id="stat-total-appeals" class="text-xl sm:text-2xl font-black text-slate-900">0</div>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-        <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-xl">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3 sm:space-x-4">
+        <div class="w-11 h-11 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-lg shrink-0">
           <i class="fas fa-hourglass-half"></i>
         </div>
         <div>
-          <div class="text-xs text-slate-500 font-medium">Kutilayotgan Murojaatlar</div>
-          <div id="stat-new-appeals" class="text-2xl font-black text-amber-600">0</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Kutilayotganlar</div>
+          <div id="stat-new-appeals" class="text-xl sm:text-2xl font-black text-amber-600">0</div>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-        <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-xl">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3 sm:space-x-4">
+        <div class="w-11 h-11 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-lg shrink-0">
           <i class="fas fa-scale-balanced"></i>
         </div>
         <div>
-          <div class="text-xs text-slate-500 font-medium">Q&A Savollari</div>
-          <div id="stat-total-questions" class="text-2xl font-black text-emerald-700">0</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Q&A Savollari</div>
+          <div id="stat-total-questions" class="text-xl sm:text-2xl font-black text-emerald-700">0</div>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
-        <div class="w-12 h-12 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center text-xl">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3 sm:space-x-4">
+        <div class="w-11 h-11 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center text-lg shrink-0">
           <i class="fas fa-users"></i>
         </div>
         <div>
-          <div class="text-xs text-slate-500 font-medium">Roâ€˜yxatdan oâ€˜tganlar</div>
-          <div id="stat-total-users" class="text-2xl font-black text-purple-600">0</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Foydalanuvchilar</div>
+          <div id="stat-total-users" class="text-xl sm:text-2xl font-black text-purple-600">0</div>
         </div>
       </div>
     </div>
 
-    <!-- Telegram & Live Bot Connection Status Card -->
+    <!-- Telegram Connection Bar -->
     <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-5 rounded-2xl shadow-sm border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="space-y-1">
         <div class="flex items-center space-x-2">
           <span class="live-indicator"></span>
           <span class="text-sm font-bold text-white flex items-center">
-            <i class="fab fa-telegram text-blue-400 mr-1.5 text-base"></i> Telegram Xabarnomalar Xizmati (@AdolatSD_bot)
+            <i class="fab fa-telegram text-blue-400 mr-1.5 text-base"></i> Telegram Xabarnomalar (@AdolatSD_bot)
           </span>
         </div>
         <p class="text-xs text-slate-300">
-          Fuqarolar saytdan ariza yoki savol yoâ€˜llaganda xabar toâ€˜gâ€˜ridan-toâ€˜gâ€˜ri sizning Telegramingizga borishi uchun shaxsiy Telegram ID ingizni ulang.
+          Fuqarolar murojaat yo‘llaganda darhol Telegramingizga xabar kelishi uchun shaxsiy Telegram ID ingizni ulang (yoki botda admin kodini kiriting).
         </p>
       </div>
-
       <div class="flex items-center space-x-2 w-full md:w-auto">
-        <input type="text" id="input-tg-chat-id" placeholder="Shaxsiy Telegram ID (masalan: 12345678)" class="px-3 py-2 bg-slate-800 border border-slate-600 text-white rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500 w-full sm:w-60">
-        <button onclick="saveAdminTelegramId()" class="bg-red-700 hover:bg-red-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition whitespace-nowrap">
-          <i class="fas fa-link mr-1"></i> Ulab qoâ€˜yish
+        <input type="text" id="input-tg-chat-id" placeholder="Shaxsiy Telegram ID" class="px-3 py-2 bg-slate-800 border border-slate-600 text-white rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500 w-full sm:w-52">
+        <button type="button" onclick="saveAdminTelegramId()" class="bg-red-700 hover:bg-red-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition whitespace-nowrap">
+          <i class="fas fa-link mr-1"></i> Ulash
         </button>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-slate-200 bg-white rounded-t-2xl px-6 pt-3 space-x-6 text-xs sm:text-sm font-bold overflow-x-auto">
-      <button onclick="switchTab('tab-appeals')" id="btn-tab-appeals" class="tab-btn pb-3 border-b-2 border-red-700 text-red-700 transition flex items-center space-x-2">
+    <div class="flex border-b border-slate-200 bg-white rounded-t-2xl px-4 sm:px-6 pt-3 space-x-4 sm:space-x-6 text-xs sm:text-sm font-bold overflow-x-auto">
+      <button type="button" onclick="switchTab('tab-appeals')" id="btn-tab-appeals" class="tab-btn pb-3 border-b-2 border-red-700 text-red-700 transition flex items-center space-x-2 whitespace-nowrap">
         <i class="fas fa-envelope-open-text"></i>
-        <span>Fuqarolar Murojaatlari</span>
+        <span>Murojaatlar</span>
         <span id="badge-new-appeals" class="bg-red-100 text-red-700 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
       </button>
 
-      <button onclick="switchTab('tab-questions')" id="btn-tab-questions" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2">
+      <button type="button" onclick="switchTab('tab-questions')" id="btn-tab-questions" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2 whitespace-nowrap">
         <i class="fas fa-scale-balanced"></i>
-        <span>Savollarga Javob Berish</span>
+        <span>Q&A Savollar</span>
         <span id="badge-pending-q" class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
       </button>
 
-      <button onclick="switchTab('tab-users')" id="btn-tab-users" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2">
-        <i class="fas fa-address-book"></i>
-        <span>Roâ€˜yxatdan Oâ€˜tganlar</span>
-      </button>
-
-      <button onclick="switchTab('tab-news')" id="btn-tab-news" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2">
+      <button type="button" onclick="switchTab('tab-news')" id="btn-tab-news" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2 whitespace-nowrap">
         <i class="fas fa-newspaper"></i>
-        <span>Yangiliklar Chiqarish</span>
+        <span>Kontent & Yangiliklar</span>
       </button>
 
-      <button onclick="switchTab('tab-alerts')" id="btn-tab-alerts" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2">
+      <button type="button" onclick="switchTab('tab-bot-users')" id="btn-tab-bot-users" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2 whitespace-nowrap">
+        <i class="fab fa-telegram"></i>
+        <span>Bot Foydalanuvchilari</span>
+      </button>
+
+      <button type="button" onclick="switchTab('tab-users')" id="btn-tab-users" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2 whitespace-nowrap">
+        <i class="fas fa-address-book"></i>
+        <span>Ro‘yxatdan O‘tganlar</span>
+      </button>
+
+      <button type="button" onclick="switchTab('tab-alerts')" id="btn-tab-alerts" class="tab-btn pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center space-x-2 whitespace-nowrap">
         <i class="fas fa-bell"></i>
-        <span>Like va Bildirishnomalar</span>
+        <span>Bildirishnomalar</span>
       </button>
     </div>
 
     <!-- TAB 1: FUQAROLAR MUROJAATLARI -->
-    <div id="tab-appeals" class="tab-content bg-white p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6">
+    <div id="tab-appeals" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-5">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Kelib tushgan fuqaro murojaatlari reyestri</h3>
-          <p class="text-xs text-slate-500">Murojaatni oâ€˜rganib, uning tagidagi maydonga rasmiy javob yozing. Javob fuqaroning shaxsiy kabinetiga va botiga yetkaziladi.</p>
+          <h3 class="text-base font-bold text-slate-900">Kelib tushgan fuqaro murojaatlari boshqaruvi</h3>
+          <p class="text-xs text-slate-500">Murojaatni qabul qiling, ko‘rib chiqing, qaytarib yuboring, o‘chiring yoki fuqaroga javob yo‘llang.</p>
         </div>
         <select id="filter-appeal-status" onchange="renderAppeals()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white">
           <option value="all">Barcha holatlar</option>
-          <option value="new">ðŸ”´ Kutilayotgan (yangi)</option>
-          <option value="answered">ðŸŸ¢ Javob berilgan</option>
+          <option value="new">🔴 Yangi</option>
+          <option value="accepted">🔵 Qabul qilingan</option>
+          <option value="in_progress">🟡 Ko‘rib chiqilmoqda</option>
+          <option value="returned">🟠 Qaytarib yuborilgan</option>
+          <option value="answered">🟢 Javob berilgan</option>
+          <option value="rejected">⛔ Rad etilgan</option>
         </select>
       </div>
 
-      <div id="appeals-table-container" class="space-y-4">
-        <!-- Rendered via JS -->
+      <div id="appeals-table-container" class="space-y-4"></div>
+    </div>
+
+    <!-- TAB 2: HUQUQIY SAVOLLAR (Q&A) -->
+    <div id="tab-questions" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-5 hidden">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Shaffof Huquqiy Q&A Savollari</h3>
+        <p class="text-xs text-slate-500">Fuqaro savoliga AI yordamida yoki bevosita yashil rangda rasmiy javob yozing yohud keraksiz savolni o‘chiring.</p>
+      </div>
+      <div id="admin-questions-list" class="space-y-5"></div>
+    </div>
+
+    <!-- TAB 3: KONTENT VA YANGILIKLAR JOYLASHTIRISH -->
+    <div id="tab-news" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200">
+          <h4 id="news-form-heading" class="text-sm font-bold text-slate-900 mb-4 flex items-center">
+            <i class="fas fa-plus-circle text-red-600 mr-2"></i> Yangi Kontent / Yangilik Joylashtirish
+          </h4>
+
+          <form onsubmit="handlePostNews(event)" class="space-y-3.5">
+            <input type="hidden" id="editing-news-id" value="">
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kontent turi / Yo‘nalish:</label>
+              <input type="text" id="news-category" required value="Partiya hayoti" placeholder="Masalan: Huquq va Qonunchilik, E’lon, Tashabbus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sarlavha:</label>
+              <input type="text" id="news-title" required placeholder="Sarlavhani kiriting..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rasm havolasi (ixtiyoriy):</label>
+              <input type="text" id="news-image" placeholder="https://... (bo‘sh qoldirsangiz standart rasm qo‘yiladi)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Batafsil matn:</label>
+              <textarea id="news-content" rows="5" required placeholder="Maqola yoki e’lon matnini to‘liq kiriting..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none bg-white"></textarea>
+            </div>
+
+            <div class="flex space-x-2">
+              <button type="submit" id="btn-post-news" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 rounded-xl shadow transition text-xs flex items-center justify-center">
+                <i class="fas fa-paper-plane mr-2"></i> <span id="btn-post-news-text">Saytda E’lon Qilish</span>
+              </button>
+              <button type="button" id="btn-cancel-edit-news" onclick="cancelEditNews()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs">
+                Bekor qilish
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-2">Saytda e’lon qilingan kontentlar</h4>
+          <div id="admin-news-list" class="space-y-3"></div>
+        </div>
       </div>
     </div>
 
-    <!-- TAB 2: HUQUQIY SAVOLLARGA JAVOB BERISH (KARD ICHIDA OCHIQ TURADI!) -->
-    <div id="tab-questions" class="tab-content bg-white p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6 hidden">
-      <div>
-        <h3 class="text-base font-bold text-slate-900">Shaffof Huquqiy Q&A Savollari (Kodekslar boâ€˜yicha)</h3>
-        <p class="text-xs text-slate-500">
-          Fuqaro savoli qizil rangda turadi. Har bir savol ostidagi javob yozish qismi <b>ochiq holda turibdi</b>. Xohlasangiz <b>"ðŸ¤– AI yuridik xulosasini olish"</b> tugmasini bosib, qonun moddalari bilan tayyorlab, soâ€˜ng <b>"Yashil Javobni Eâ€™lon Qilish"</b> tugmasini bosing!
-        </p>
+    <!-- TAB 4: BOT FOYDALANUVCHILARI BILAN MULOQOT -->
+    <div id="tab-bot-users" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-5 hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Telegram Bot (@AdolatSD_bot) Foydalanuvchilari</h3>
+          <p class="text-xs text-slate-500">Botga yozgan istalgan foydalanuvchiga to‘g‘ridan-to‘g‘ri xabar yuboring.</p>
+        </div>
+        <button type="button" onclick="loadBotUsers()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">
+          <i class="fas fa-rotate mr-1"></i> Yangilash
+        </button>
       </div>
-
-      <div id="admin-questions-list" class="space-y-5">
-        <!-- Rendered via JS with inline open answer box -->
-      </div>
+      <div id="bot-users-list" class="space-y-3"></div>
     </div>
 
-    <!-- TAB 3: RO'YXATDAN O'TGANLAR REYESTRI -->
-    <div id="tab-users" class="tab-content bg-white p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6 hidden">
+    <!-- TAB 5: RO'YXATDAN O'TGANLAR -->
+    <div id="tab-users" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-5 hidden">
       <div>
-        <h3 class="text-base font-bold text-slate-900">Tizimda Roâ€˜yxatdan Oâ€˜tgan Barcha Fuqarolar va Adminlar</h3>
-        <p class="text-xs text-slate-500">Sayt yoki bot orqali roâ€˜yxatdan oâ€˜tgan fuqarolar eslab qolingani, ularning telefonlari va savollari roâ€˜yxati.</p>
+        <h3 class="text-base font-bold text-slate-900">Tizimda Ro‘yxatdan O‘tganlar</h3>
+        <p class="text-xs text-slate-500">Sayt orqali ro‘yxatdan o‘tgan barcha fuqarolar va administratorlar.</p>
       </div>
-
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
           <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase">
@@ -219,68 +310,21 @@
               <th class="p-3">Telefon</th>
               <th class="p-3">Murojaatlari</th>
               <th class="p-3">Savollari</th>
-              <th class="p-3">Qurilma / Manba</th>
+              <th class="p-3">Qurilma</th>
               <th class="p-3">Sana</th>
             </tr>
           </thead>
-          <tbody id="users-table-body" class="divide-y divide-slate-100">
-            <!-- Rendered via JS -->
-          </tbody>
+          <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 4: YANGILIKLAR JOYLASHTIRISH -->
-    <div id="tab-news" class="tab-content bg-white p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6 hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <div class="lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
-          <h4 class="text-sm font-bold text-slate-900 mb-4 flex items-center">
-            <i class="fas fa-plus-circle text-red-600 mr-2"></i> Yangi Maqola / Yangilik Joylashtirish
-          </h4>
-          
-          <form onsubmit="handlePostNews(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Mavzu / Yoâ€˜nalish:</label>
-              <input type="text" id="news-category" required placeholder="Masalan: Huquq va Qonunchilik" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Sarlavha:</label>
-              <input type="text" id="news-title" required placeholder="Yangilik sarlavhasi..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Rasm havolasi (URL):</label>
-              <input type="url" id="news-image" placeholder="https://..." value="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Batafsil matn:</label>
-              <textarea id="news-content" rows="5" required placeholder="Yangilik matnini toâ€˜liq kiriting..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none"></textarea>
-            </div>
-
-            <button type="submit" class="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 rounded-xl shadow transition text-xs flex items-center justify-center">
-              <i class="fas fa-paper-plane mr-2"></i> Saytda Eâ€™lon Qilish
-            </button>
-          </form>
-        </div>
-
-        <div class="lg:col-span-7 space-y-4">
-          <h4 class="text-sm font-bold text-slate-900 mb-2">Eâ€™lon qilingan maqolalar va ularning koâ€˜rilishi</h4>
-          <div id="admin-news-list" class="space-y-3"></div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- TAB 5: BILDIRISHNOMALAR VA LIKE'LAR -->
-    <div id="tab-alerts" class="tab-content bg-white p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-6 hidden">
+    <!-- TAB 6: BILDIRISHNOMALAR -->
+    <div id="tab-alerts" class="tab-content bg-white p-5 sm:p-6 rounded-b-2xl shadow-sm border border-t-0 border-slate-200 space-y-5 hidden">
       <div>
         <h3 class="text-base font-bold text-slate-900">Jonli Bildirishnomalar Jurnali</h3>
-        <p class="text-xs text-slate-500">Fuqarolar yangilikka like bosganda, yangi savol berganda yoki ariza yuborganda bu yerda real-vaqtda qayd etiladi.</p>
+        <p class="text-xs text-slate-500">Like bosilganda, yangi ariza yoki savol tushganda shu yerda ko‘rinadi.</p>
       </div>
-
       <div id="notifications-list" class="space-y-3"></div>
     </div>
 
@@ -290,37 +334,121 @@
   <script>
     let rawAppeals = [];
     let rawQuestions = [];
+    let rawNews = [];
 
-    // Verify Admin Auth
-    function checkAdminAuth() {
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function statusMeta(status) {
+      const map = {
+        new: { label: '🔴 Yangi ariza', cls: 'bg-red-100 text-red-800' },
+        accepted: { label: '🔵 Qabul qilindi', cls: 'bg-blue-100 text-blue-800' },
+        in_progress: { label: '🟡 Ko‘rib chiqilmoqda', cls: 'bg-amber-100 text-amber-800' },
+        returned: { label: '🟠 Qaytarib yuborildi', cls: 'bg-orange-100 text-orange-800' },
+        answered: { label: '🟢 Javob berilgan', cls: 'bg-emerald-100 text-emerald-800' },
+        rejected: { label: '⛔ Rad etildi', cls: 'bg-slate-200 text-slate-700' }
+      };
+      return map[status] || map.new;
+    }
+
+    async function checkAdminAuth() {
+      const guard = document.getElementById('admin-auth-guard');
+      const dash = document.getElementById('admin-dashboard-container');
+      const fullForm = document.getElementById('admin-full-login-form');
+      const codeForm = document.getElementById('admin-code-only-form');
+
       const user = auth.getUser();
-      if (!auth.isLoggedIn() || !user || user.role !== 'admin') {
-        document.getElementById('admin-auth-guard').classList.remove('hidden');
-        document.getElementById('admin-dashboard-container').classList.add('hidden');
-      } else {
-        document.getElementById('admin-auth-guard').classList.add('hidden');
-        document.getElementById('admin-dashboard-container').classList.remove('hidden');
-        document.getElementById('admin-user-info').innerText = `${user.fullName} (Admin)`;
-        loadAllAdminData();
+      const hasToken = auth.isLoggedIn() && user && user.role === 'admin';
+      const panelUnlocked = sessionStorage.getItem('adolat_admin_unlocked') === '1';
+
+      if (!hasToken) {
+        guard.classList.remove('hidden');
+        dash.classList.add('hidden');
+        fullForm.classList.remove('hidden');
+        codeForm.classList.add('hidden');
+        return;
       }
+
+      // Verify token with server
+      const me = await apiRequest('/auth/me');
+      if (!me.success || !me.user || me.user.role !== 'admin') {
+        auth.clearSession();
+        guard.classList.remove('hidden');
+        dash.classList.add('hidden');
+        fullForm.classList.remove('hidden');
+        codeForm.classList.add('hidden');
+        return;
+      }
+
+      if (!panelUnlocked) {
+        guard.classList.remove('hidden');
+        dash.classList.add('hidden');
+        fullForm.classList.add('hidden');
+        codeForm.classList.remove('hidden');
+        document.getElementById('locked-admin-name').innerText = me.user.fullName || me.user.username;
+        return;
+      }
+
+      guard.classList.add('hidden');
+      dash.classList.remove('hidden');
+      document.getElementById('admin-user-info').innerText = `${me.user.fullName || me.user.username} (Admin)`;
+      loadAllAdminData();
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('admin-login-username').value;
+      const username = document.getElementById('admin-login-username').value.trim();
       const password = document.getElementById('admin-login-password').value;
+      const adminSecretCode = document.getElementById('admin-login-secret').value.trim();
 
-      const res = await apiRequest('/auth/login', 'POST', { username, password });
+      const btn = document.getElementById('btn-admin-login');
+      btn.disabled = true;
+
+      const res = await apiRequest('/auth/login', 'POST', {
+        username,
+        password,
+        adminSecretCode,
+        requireSecretCode: true
+      });
+
+      btn.disabled = false;
+
       if (res.success) {
-        if (res.user.role !== 'admin') {
-          showToast('Ushbu akkauntda adminlik huquqi mavjud emas!', 'error');
-          return;
-        }
         auth.setSession(res.token, res.user);
+        sessionStorage.setItem('adolat_admin_unlocked', '1');
         showToast('Admin panelga muvaffaqiyatli kirdingiz!', 'success');
         checkAdminAuth();
       } else {
-        showToast(res.message, 'error');
+        showToast(res.message || 'Kirish rad etildi!', 'error');
+      }
+    }
+
+    async function handleAdminCodeUnlock(e) {
+      e.preventDefault();
+      const adminSecretCode = document.getElementById('admin-unlock-secret').value.trim();
+      const btn = document.getElementById('btn-admin-unlock');
+      btn.disabled = true;
+
+      const res = await apiRequest('/admin/verify-code', 'POST', { adminSecretCode });
+      btn.disabled = false;
+
+      if (res.success) {
+        if (res.token && res.user) {
+          auth.setSession(res.token, res.user);
+        }
+        sessionStorage.setItem('adolat_admin_unlocked', '1');
+        document.getElementById('admin-unlock-secret').value = '';
+        showToast(res.message || 'Admin panel ochildi!', 'success');
+        checkAdminAuth();
+      } else {
+        showToast(res.message || 'Maxfiy kod noto‘g‘ri!', 'error');
       }
     }
 
@@ -336,7 +464,8 @@
         el.classList.add('border-transparent', 'text-slate-500');
       });
 
-      document.getElementById(tabId).classList.remove('hidden');
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
       const activeBtn = document.getElementById('btn-' + tabId);
       if (activeBtn) {
         activeBtn.classList.add('border-red-700', 'text-red-700');
@@ -350,12 +479,14 @@
       loadQuestions();
       loadUsers();
       loadNews();
+      loadBotUsers();
       loadNotifications();
     }
 
     async function loadStats() {
       const res = await apiRequest('/admin/stats');
-      if (res.success) {
+      if (res.authError) { checkAdminAuth(); return; }
+      if (res.success && res.stats) {
         document.getElementById('stat-total-appeals').innerText = res.stats.totalAppeals;
         document.getElementById('stat-new-appeals').innerText = res.stats.newAppeals;
         document.getElementById('stat-total-questions').innerText = res.stats.totalQuestions;
@@ -364,7 +495,6 @@
       }
     }
 
-    // Save Admin Telegram ID
     async function saveAdminTelegramId() {
       const chatId = document.getElementById('input-tg-chat-id').value.trim();
       if (!chatId) {
@@ -372,19 +502,17 @@
         return;
       }
       const res = await apiRequest('/admin/telegram-chat', 'POST', { chatId });
-      if (res.success) {
-        showToast(res.message, 'success');
-      } else {
-        showToast(res.message, 'error');
-      }
+      showToast(res.message || (res.success ? 'Ulandi!' : 'Xatolik!'), res.success ? 'success' : 'error');
     }
 
-    // Appeals rendering with inline reply
     async function loadAppeals() {
       const res = await apiRequest('/appeals');
+      if (res.authError) { checkAdminAuth(); return; }
       if (res.success) {
-        rawAppeals = res.appeals;
+        rawAppeals = res.appeals || [];
         renderAppeals();
+      } else {
+        showToast(res.message || 'Murojaatlarni yuklashda xatolik.', 'error');
       }
     }
 
@@ -398,306 +526,397 @@
       }
 
       if (!list.length) {
-        container.innerHTML = '<div class="text-center py-10 text-slate-400">Murojaatlar mavjud emas</div>';
+        container.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">Murojaatlar mavjud emas</div>';
         return;
       }
 
-      container.innerHTML = list.map(a => `
-        <div class="p-5 rounded-2xl border ${a.status === 'new' ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-            <div class="flex items-center space-x-2">
-              <span class="font-black text-sm text-red-700">#${a.id}</span>
-              <span class="text-xs font-bold text-slate-800">${a.fullName}</span>
-              <span class="text-xs text-slate-500"><i class="fas fa-phone mr-1"></i>${a.phone}</span>
-              ${a.telegramChatId ? '<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold"><i class="fab fa-telegram mr-0.5"></i> Telegram</span>' : ''}
+      container.innerHTML = list.map(a => {
+        const meta = statusMeta(a.status);
+        const safeId = esc(a.id);
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border ${a.status === 'new' ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-sm text-red-700">#${safeId}</span>
+                <span class="text-xs font-bold text-slate-800">${esc(a.fullName)}</span>
+                <span class="text-xs text-slate-500"><i class="fas fa-phone mr-1"></i>${esc(a.phone)}</span>
+                ${a.telegramChatId ? '<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold"><i class="fab fa-telegram mr-0.5"></i> Telegram</span>' : ''}
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-[11px] text-slate-400">${new Date(a.createdAt).toLocaleString('uz-UZ')}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
+              </div>
             </div>
-            <div class="flex items-center space-x-2">
-              <span class="text-xs text-slate-400">${new Date(a.createdAt).toLocaleString('uz-UZ')}</span>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${a.status === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
-                ${a.status === 'answered' ? 'ðŸŸ¢ Javob berilgan' : 'ðŸ”´ Yangi ariza'}
-              </span>
+
+            <div class="text-xs space-y-1.5">
+              <div class="font-bold text-slate-700">Mavzu: <span class="text-slate-900">${esc(a.subject || 'Umumiy')}</span> | Hudud: ${esc(a.region || 'O‘zbekiston')}</div>
+              <div class="text-slate-700 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed font-medium whitespace-pre-line">${esc(a.message)}</div>
             </div>
-          </div>
 
-          <div class="text-xs space-y-1">
-            <div class="font-bold text-slate-700">Mavzu: <span class="text-slate-900">${a.subject || 'Umumiy'}</span> | Hudud: ${a.region || 'Oâ€˜zbekiston'}</div>
-            <div class="text-slate-700 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed font-medium">
-              ${a.message}
-            </div>
-          </div>
-
-          <!-- Admin amallar: status va o'chirish -->
-          <div class="flex flex-wrap gap-2 items-center">
-            <select onchange="updateAppealStatus('${a.id}', this.value)" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white">
-              <option value="new" ${a.status === 'new' ? 'selected' : ''}>ðŸ”´ Yangi</option>
-              <option value="in_progress" ${a.status === 'in_progress' ? 'selected' : ''}>ðŸŸ¡ Ko'rib chiqilmoqda</option>
-              <option value="answered" ${a.status === 'answered' ? 'selected' : ''}>ðŸŸ¢ Javob berilgan</option>
-              <option value="rejected" ${a.status === 'rejected' ? 'selected' : ''}>â›” Rad etildi</option>
-            </select>
-            ${a.telegramChatId ? `<button onclick="sendBotMessageToUser('${a.telegramChatId}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center"><i class="fab fa-telegram mr-1.5"></i> Bot xabar yuborish</button>` : ''}
-            <button onclick="deleteAppeal('${a.id}')" class="bg-slate-200 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center ml-auto"><i class="fas fa-trash mr-1"></i> O'chirish</button>
-          </div>
-
-          <!-- Javob berish qismi ochiq holda turadi -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-            <label class="block text-xs font-bold text-slate-700 flex items-center justify-between">
-              <span><i class="fas fa-reply text-red-600 mr-1.5"></i> Fuqaroga rasmiy javob matni:</span>
-              ${a.adminReply ? '<span class="text-emerald-700 font-semibold text-[11px]"><i class="fas fa-check-circle mr-1"></i> Oldingi javob saqlangan</span>' : ''}
-            </label>
-            <textarea id="reply-text-${a.id}" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none" placeholder="Hurmatli fuqaro, sizning murojaatingiz partiya nazoratiga olindi...">${a.adminReply || ''}</textarea>
-            <div class="flex justify-end space-x-2">
-              <button onclick="submitInlineAppealReply('${a.id}')" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition flex items-center shadow-sm">
-                <i class="fas fa-paper-plane mr-1.5"></i> ${a.adminReply ? 'Javobni yangilash' : 'Javobni Fuqaroga Yuborish'}
+            <!-- To'liq Admin Amallari -->
+            <div class="flex flex-wrap gap-2 items-center">
+              <button type="button" onclick="updateAppealStatus('${safeId}', 'accepted')" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                <i class="fas fa-check mr-1"></i> Qabul qilish
+              </button>
+              <button type="button" onclick="updateAppealStatus('${safeId}', 'in_progress')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                <i class="fas fa-magnifying-glass mr-1"></i> Ko‘rib chiqish
+              </button>
+              <button type="button" onclick="returnAppealWithReason('${safeId}')" class="bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                <i class="fas fa-rotate-left mr-1"></i> Qaytarib yuborish
+              </button>
+              <button type="button" onclick="updateAppealStatus('${safeId}', 'rejected')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                <i class="fas fa-ban mr-1"></i> Rad etish
+              </button>
+              ${a.telegramChatId ? `
+                <button type="button" onclick="sendBotMessageToUser('${esc(a.telegramChatId)}')" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                  <i class="fab fa-telegram mr-1"></i> Botda yozish
+                </button>
+              ` : ''}
+              <button type="button" onclick="deleteAppeal('${safeId}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold px-3 py-1.5 rounded-lg transition sm:ml-auto">
+                <i class="fas fa-trash mr-1"></i> O‘chirish
               </button>
             </div>
+
+            <!-- Javob yozish maydoni -->
+            <div class="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-2">
+              <label class="block text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span><i class="fas fa-reply text-red-600 mr-1.5"></i> Fuqaroga rasmiy javob matni:</span>
+                ${a.adminReply ? '<span class="text-emerald-700 font-semibold text-[11px]"><i class="fas fa-check-circle mr-1"></i> Javob saqlangan</span>' : ''}
+              </label>
+              <textarea id="reply-text-${safeId}" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-red-600 focus:outline-none bg-white" placeholder="Hurmatli fuqaro, murojaatingiz yuzasidan rasmiy javob...">${esc(a.adminReply || '')}</textarea>
+              <div class="flex justify-end">
+                <button type="button" onclick="submitInlineAppealReply('${safeId}')" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition flex items-center shadow-sm">
+                  <i class="fas fa-paper-plane mr-1.5"></i> ${a.adminReply ? 'Javobni yangilash' : 'Javobni Fuqaroga Yuborish'}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    async function updateAppealStatus(id, status) {
-      const res = await apiRequest(`/appeals/${id}/status`, 'POST', { status });
+    async function updateAppealStatus(id, status, note = '') {
+      const res = await apiRequest(`/appeals/${encodeURIComponent(id)}/status`, 'POST', { status, note });
       if (res.success) {
-        showToast('Murojaat holati yangilandi!', 'success');
-        loadAppeals(); loadStats();
+        showToast(res.message || 'Holat yangilandi!', 'success');
+        loadAppeals();
+        loadStats();
       } else {
-        showToast(res.message || 'Xatolik yuz berdi.', 'error');
+        showToast(res.message || 'Holatni o‘zgartirishda xatolik.', 'error');
       }
+    }
+
+    async function returnAppealWithReason(id) {
+      const reason = prompt('Murojaatni qaytarish sababi yoki ko‘rsatmani kiriting (ixtiyoriy):');
+      if (reason === null) return;
+      await updateAppealStatus(id, 'returned', reason);
     }
 
     async function deleteAppeal(id) {
-      if (!confirm('Bu murojaatni o\'chirishni tasdiqlaysizmi?')) return;
-      const res = await apiRequest(`/appeals/${id}`, 'DELETE');
+      if (!confirm('Ushbu murojaatni butunlay o‘chirishni tasdiqlaysizmi?')) return;
+      const res = await apiRequest(`/appeals/${encodeURIComponent(id)}`, 'DELETE');
       if (res.success) {
-        showToast('Murojaat o\'chirildi!', 'success');
-        loadAppeals(); loadStats();
+        showToast(res.message || 'Murojaat o‘chirildi!', 'success');
+        loadAppeals();
+        loadStats();
       } else {
-        showToast(res.message || 'O\'chirishda xatolik.', 'error');
-      }
-    }
-
-    async function deleteQuestion(id) {
-      if (!confirm('Bu savolni o\'chirishni tasdiqlaysizmi?')) return;
-      const res = await apiRequest(`/questions/${id}`, 'DELETE');
-      if (res.success) {
-        showToast('Savol o\'chirildi!', 'success');
-        loadQuestions();
-      } else {
-        showToast(res.message || 'Xatolik.', 'error');
-      }
-    }
-
-    async function deleteNews(id) {
-      if (!confirm('Bu yangilikni o\'chirishni tasdiqlaysizmi?')) return;
-      const res = await apiRequest(`/news/${id}`, 'DELETE');
-      if (res.success) {
-        showToast('Yangilik o\'chirildi!', 'success');
-        loadNews();
-      } else {
-        showToast(res.message || 'Xatolik.', 'error');
-      }
-    }
-
-    async function sendBotMessageToUser(chatId) {
-      const msg = prompt('Telegram orqali ushbu fuqaroga yubormoqchi bo\'lgan xabaringizni kiriting:');
-      if (!msg || !msg.trim()) return;
-      const res = await apiRequest('/admin/bot-reply', 'POST', { chatId, message: msg.trim() });
-      if (res.success) {
-        showToast('Xabar Telegram orqali yuborildi!', 'success');
-      } else {
-        showToast(res.message || 'Xabar yuborishda xatolik.', 'error');
+        showToast(res.message || 'O‘chirishda xatolik.', 'error');
       }
     }
 
     async function submitInlineAppealReply(id) {
       const textarea = document.getElementById(`reply-text-${id}`);
       const replyText = textarea ? textarea.value.trim() : '';
-
       if (!replyText) {
         showToast('Javob matnini kiriting!', 'error');
         return;
       }
 
-      const res = await apiRequest(`/appeals/${id}/reply`, 'POST', { replyText });
+      const res = await apiRequest(`/appeals/${encodeURIComponent(id)}/reply`, 'POST', { replyText, status: 'answered' });
       if (res.success) {
         showToast('Javob muvaffaqiyatli saqlandi va fuqaroga yetkazildi!', 'success');
         loadAppeals();
         loadStats();
       } else {
-        showToast(res.message, 'error');
+        showToast(res.message || 'Javob yuborishda xatolik.', 'error');
       }
     }
 
-    // Questions (Q&A) - JAVOB BERISH QISMI OCHIQ VA AI BILAN TAYYORLANADI!
+    // Q&A Questions
     async function loadQuestions() {
       const res = await apiRequest('/questions');
       if (res.success) {
-        rawQuestions = res.questions;
+        rawQuestions = res.questions || [];
         const pendingCount = rawQuestions.filter(q => q.status !== 'answered').length;
         document.getElementById('badge-pending-q').innerText = pendingCount;
 
         const container = document.getElementById('admin-questions-list');
-        container.innerHTML = rawQuestions.map(q => `
-          <div class="p-5 rounded-2xl border ${q.status === 'answered' ? 'border-emerald-200 bg-white' : 'border-amber-300 bg-amber-50/20'} shadow-sm space-y-4">
-            
-            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
-              <span class="bg-red-50 text-red-700 font-bold text-xs px-2.5 py-1 rounded-md border border-red-200">
-                <i class="fas fa-gavel mr-1"></i> ${q.category}
-              </span>
-              <div class="flex items-center space-x-2">
-                <span class="text-xs text-slate-500 font-medium">${q.citizenLabel}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${q.status === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                  ${q.status === 'answered' ? 'ðŸŸ¢ Yashil javob berilgan' : 'â³ Javob kutilmoqda'}
-                </span>
-              </div>
-            </div>
+        if (!rawQuestions.length) {
+          container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Savollar mavjud emas</div>';
+          return;
+        }
 
-            <!-- Qizil savol matni -->
-            <div class="bg-red-50/60 p-3.5 rounded-xl border border-red-100">
-              <span class="text-[11px] uppercase tracking-wider font-extrabold text-red-700 block mb-1">
-                <i class="fas fa-circle-question mr-1"></i> Fuqaro Savoli:
-              </span>
-              <p class="question-text-highlight text-sm">${q.questionText}</p>
-            </div>
-
-            <!-- JAVOB BERISH QISMI HAR BIR KARDDA OCHIQ TURADI! -->
-            <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 space-y-3">
-              <div class="flex justify-between items-center">
-                <label class="text-xs font-bold text-emerald-950 flex items-center">
-                  <i class="fas fa-scale-balanced text-emerald-700 mr-1.5"></i> Partiya Rasmiy Huquqiy Xulosasi (Saytda yashil rangda chiqadi):
-                </label>
-                <button onclick="draftAIAnswer('${q.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1 rounded-lg transition shadow-sm flex items-center">
-                  <i class="fas fa-robot mr-1.5 text-yellow-300"></i> AI Yuridik Maslahat Yaratish
-                </button>
-              </div>
-
-              <textarea id="ans-text-${q.id}" rows="4" class="w-full px-3.5 py-2.5 border border-emerald-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none bg-white" placeholder="Oâ€˜zbekiston Respublikasi Kodeksining tegishli moddalariga koâ€˜ra...">${q.answerText || ''}</textarea>
-
-              <div class="flex justify-between items-center pt-1">
-                <span class="text-[11px] text-emerald-700">
-                  ${q.answeredAt ? 'Oxirgi javob sanasi: ' + new Date(q.answeredAt).toLocaleString('uz-UZ') : 'Hali javob berilmagan'}
+        container.innerHTML = rawQuestions.map(q => {
+          const safeId = esc(q.id);
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border ${q.status === 'answered' ? 'border-emerald-200 bg-white' : 'border-amber-300 bg-amber-50/20'} shadow-sm space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="bg-red-50 text-red-700 font-bold text-xs px-2.5 py-1 rounded-md border border-red-200">
+                  <i class="fas fa-gavel mr-1"></i> ${esc(q.category)}
                 </span>
                 <div class="flex items-center space-x-2">
-                  <button onclick="deleteQuestion(`${q.id}`)" class="bg-slate-200 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-lg transition flex items-center"><i class="fas fa-trash mr-1"></i> O'chirish</button>
-                  <button onclick="submitInlineQuestionAnswer(`${q.id}`)" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center">
-                  <i class="fas fa-check-double mr-1.5"></i> Yashil Javobni Saqlash va Eâ€™lon Qilish
+                  <span class="text-xs text-slate-500 font-medium">${esc(q.citizenLabel)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${q.status === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${q.status === 'answered' ? '🟢 Yashil javob berilgan' : '⏳ Javob kutilmoqda'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="bg-red-50/60 p-3.5 rounded-xl border border-red-100">
+                <span class="text-[11px] uppercase tracking-wider font-extrabold text-red-700 block mb-1">
+                  <i class="fas fa-circle-question mr-1"></i> Fuqaro Savoli:
+                </span>
+                <p class="question-text-highlight text-sm">${esc(q.questionText)}</p>
+              </div>
+
+              <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <label class="text-xs font-bold text-emerald-950 flex items-center">
+                    <i class="fas fa-scale-balanced text-emerald-700 mr-1.5"></i> Partiya Rasmiy Javobi (Yashil):
+                  </label>
+                  <button type="button" onclick="draftAIAnswer('${safeId}')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center">
+                    <i class="fas fa-robot mr-1.5 text-yellow-300"></i> AI Yuridik Maslahat Yaratish
                   </button>
                 </div>
-            </div>
 
-          </div>
-        `).join('');
+                <textarea id="ans-text-${safeId}" rows="4" class="w-full px-3.5 py-2.5 border border-emerald-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none bg-white" placeholder="O‘zbekiston Respublikasi Kodeksining tegishli moddalariga ko‘ra...">${esc(q.answerText || '')}</textarea>
+
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                  <span class="text-[11px] text-emerald-700">
+                    ${q.answeredAt ? 'Oxirgi javob: ' + new Date(q.answeredAt).toLocaleString('uz-UZ') : 'Hali javob berilmagan'}
+                  </span>
+                  <div class="flex items-center space-x-2">
+                    <button type="button" onclick="deleteQuestion('${safeId}')" class="bg-slate-200 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-lg transition flex items-center">
+                      <i class="fas fa-trash mr-1"></i> O‘chirish
+                    </button>
+                    <button type="button" onclick="submitInlineQuestionAnswer('${safeId}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center">
+                      <i class="fas fa-check-double mr-1.5"></i> Yashil Javobni Saqlash
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
     }
 
-    // AI orqali tezkor yuridik xulosa tayyorlash
     async function draftAIAnswer(questionId) {
       const textarea = document.getElementById(`ans-text-${questionId}`);
       if (!textarea) return;
 
-      textarea.value = "ðŸ¤– Adolat AI qonun moddalarini tahlil qilmoqda...";
+      textarea.value = '🤖 Adolat AI qonun moddalarini tahlil qilmoqda...';
       const res = await apiRequest('/ai/draft-answer', 'POST', { questionId });
       if (res.success) {
-        // Strip html tags for plain textarea
         const temp = document.createElement('div');
         temp.innerHTML = res.suggestedAnswer;
         textarea.value = temp.innerText || res.suggestedAnswer;
-        showToast('AI huquqiy xulosasi tayyorlandi! Kerak boâ€˜lsa tahrirlab, yashil javobni eâ€™lon qiling.', 'success');
+        showToast('AI huquqiy xulosasi tayyorlandi!', 'success');
       } else {
-        showToast(res.message, 'error');
+        textarea.value = '';
+        showToast(res.message || 'AI xatosi.', 'error');
       }
     }
 
-    // Savolga javob berish (Inline saqlash)
     async function submitInlineQuestionAnswer(id) {
       const textarea = document.getElementById(`ans-text-${id}`);
       const answerText = textarea ? textarea.value.trim() : '';
-
       if (!answerText) {
         showToast('Javob matnini kiriting!', 'error');
         return;
       }
 
-      const res = await apiRequest(`/questions/${id}/answer`, 'POST', { answerText });
+      const res = await apiRequest(`/questions/${encodeURIComponent(id)}/answer`, 'POST', { answerText });
       if (res.success) {
-        showToast('Yashil javob muvaffaqiyatli saqlandi va saytda eâ€™lon qilindi!', 'success');
+        showToast('Yashil javob muvaffaqiyatli saqlandi va saytda e’lon qilindi!', 'success');
         loadQuestions();
+        loadStats();
       } else {
-        showToast(res.message, 'error');
+        showToast(res.message || 'Javob berishda xatolik.', 'error');
       }
     }
 
-    // Users Registry
+    async function deleteQuestion(id) {
+      if (!confirm('Bu savolni o‘chirishni tasdiqlaysizmi?')) return;
+      const res = await apiRequest(`/questions/${encodeURIComponent(id)}`, 'DELETE');
+      if (res.success) {
+        showToast(res.message || 'Savol o‘chirildi!', 'success');
+        loadQuestions();
+        loadStats();
+      } else {
+        showToast(res.message || 'Xatolik.', 'error');
+      }
+    }
+
+    // News & Content Management
+    async function loadNews() {
+      const res = await apiRequest('/news');
+      if (res.success) {
+        rawNews = res.news || [];
+        const list = document.getElementById('admin-news-list');
+        if (!rawNews.length) {
+          list.innerHTML = '<div class="text-center py-6 text-slate-400 text-xs">Kontentlar mavjud emas</div>';
+          return;
+        }
+        list.innerHTML = rawNews.map(n => {
+          const safeId = esc(n.id);
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div class="space-y-1">
+                <span class="text-[10px] bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">${esc(n.category)}</span>
+                <h5 class="text-xs font-bold text-slate-800">${esc(n.title)}</h5>
+                <span class="text-[10px] text-slate-400 block">${esc(n.date)}</span>
+              </div>
+              <div class="flex items-center space-x-2 shrink-0">
+                <div class="flex items-center space-x-1.5 text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1.5 rounded-lg">
+                  <i class="fas fa-heart"></i>
+                  <span>${n.likesCount || 0}</span>
+                </div>
+                <button type="button" onclick="startEditNews('${safeId}')" class="bg-slate-100 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button type="button" onclick="deleteNews('${safeId}')" class="bg-slate-100 hover:bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function startEditNews(id) {
+      const item = rawNews.find(n => String(n.id) === String(id));
+      if (!item) return;
+      document.getElementById('editing-news-id').value = item.id;
+      document.getElementById('news-category').value = item.category || '';
+      document.getElementById('news-title').value = item.title || '';
+      document.getElementById('news-image').value = item.imageUrl || '';
+      document.getElementById('news-content').value = item.content || '';
+      document.getElementById('news-form-heading').innerHTML = '<i class="fas fa-pen text-blue-600 mr-2"></i> Kontentni Tahrirlash';
+      document.getElementById('btn-post-news-text').innerText = 'O‘zgarishlarni Saqlash';
+      document.getElementById('btn-cancel-edit-news').classList.remove('hidden');
+    }
+
+    function cancelEditNews() {
+      document.getElementById('editing-news-id').value = '';
+      document.getElementById('news-category').value = 'Partiya hayoti';
+      document.getElementById('news-title').value = '';
+      document.getElementById('news-image').value = '';
+      document.getElementById('news-content').value = '';
+      document.getElementById('news-form-heading').innerHTML = '<i class="fas fa-plus-circle text-red-600 mr-2"></i> Yangi Kontent / Yangilik Joylashtirish';
+      document.getElementById('btn-post-news-text').innerText = 'Saytda E’lon Qilish';
+      document.getElementById('btn-cancel-edit-news').classList.add('hidden');
+    }
+
+    async function handlePostNews(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editing-news-id').value.trim();
+      const payload = {
+        category: document.getElementById('news-category').value.trim(),
+        title: document.getElementById('news-title').value.trim(),
+        imageUrl: document.getElementById('news-image').value.trim(),
+        content: document.getElementById('news-content').value.trim()
+      };
+
+      const btn = document.getElementById('btn-post-news');
+      btn.disabled = true;
+
+      const res = editId
+        ? await apiRequest(`/news/${encodeURIComponent(editId)}`, 'PUT', payload)
+        : await apiRequest('/news', 'POST', payload);
+
+      btn.disabled = false;
+
+      if (res.success) {
+        showToast(res.message || 'Kontent saqlandi!', 'success');
+        cancelEditNews();
+        loadNews();
+        loadStats();
+      } else {
+        showToast(res.message || 'Kontentni saqlashda xatolik.', 'error');
+      }
+    }
+
+    async function deleteNews(id) {
+      if (!confirm('Ushbu kontentni o‘chirishni tasdiqlaysizmi?')) return;
+      const res = await apiRequest(`/news/${encodeURIComponent(id)}`, 'DELETE');
+      if (res.success) {
+        showToast(res.message || 'Kontent o‘chirildi!', 'success');
+        loadNews();
+        loadStats();
+      } else {
+        showToast(res.message || 'Xatolik.', 'error');
+      }
+    }
+
+    // Telegram Bot Users
+    async function loadBotUsers() {
+      const res = await apiRequest('/admin/bot-users');
+      const container = document.getElementById('bot-users-list');
+      if (!res.success || !res.botUsers || !res.botUsers.length) {
+        container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">Hozircha bot foydalanuvchilari qayd etilmagan.</div>';
+        return;
+      }
+
+      container.innerHTML = res.botUsers.map(u => {
+        const cid = esc(u.chatId || u.id);
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="font-bold text-xs text-slate-900">
+                ${esc(u.name)} ${u.username ? `<span class="text-blue-600">@${esc(u.username)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500">Telegram ID: <code>${cid}</code> | So‘nggi xabar: "${esc(u.lastMessage || '—')}"</div>
+            </div>
+            <button type="button" onclick="sendBotMessageToUser('${cid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition whitespace-nowrap">
+              <i class="fab fa-telegram mr-1.5"></i> Xabar yozish
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function sendBotMessageToUser(chatId) {
+      const msg = prompt('Telegram orqali ushbu foydalanuvchiga yubormoqchi bo‘lgan xabaringizni kiriting:');
+      if (!msg || !msg.trim()) return;
+      const res = await apiRequest('/admin/bot-reply', 'POST', { chatId, message: msg.trim() });
+      showToast(res.message || (res.success ? 'Yuborildi!' : 'Xatolik!'), res.success ? 'success' : 'error');
+    }
+
+    // Registered Users
     async function loadUsers() {
       const res = await apiRequest('/admin/users');
       if (res.success) {
         const tbody = document.getElementById('users-table-body');
-        tbody.innerHTML = res.users.map(u => `
+        tbody.innerHTML = (res.users || []).map(u => `
           <tr class="hover:bg-slate-50 transition">
             <td class="p-3">
-              <div class="font-bold text-slate-800">${u.fullName || 'Nomaâ€™lum'}</div>
-              <div class="text-[11px] text-slate-400">@${u.username}</div>
+              <div class="font-bold text-slate-800">${esc(u.fullName || 'Noma’lum')}</div>
+              <div class="text-[11px] text-slate-400">@${esc(u.username)}</div>
             </td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}">
                 ${u.role === 'admin' ? 'Administrator' : 'Fuqaro'}
               </span>
             </td>
-            <td class="p-3 font-medium text-slate-700">${u.phone || 'â€”'}</td>
-            <td class="p-3 font-bold text-slate-900">${u.appealsCount} ta</td>
-            <td class="p-3 font-bold text-red-700">${u.questionsCount} ta</td>
-            <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${u.deviceInfo}">
-              ${u.deviceInfo}
-            </td>
+            <td class="p-3 font-medium text-slate-700">${esc(u.phone || '—')}</td>
+            <td class="p-3 font-bold text-slate-900">${u.appealsCount || 0} ta</td>
+            <td class="p-3 font-bold text-red-700">${u.questionsCount || 0} ta</td>
+            <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${esc(u.deviceInfo)}">${esc(u.deviceInfo)}</td>
             <td class="p-3 text-slate-400 text-[11px]">${new Date(u.createdAt).toLocaleDateString('uz-UZ')}</td>
           </tr>
         `).join('');
-      }
-    }
-
-    // News
-    async function loadNews() {
-      const res = await apiRequest('/news');
-      if (res.success) {
-        const list = document.getElementById('admin-news-list');
-        list.innerHTML = res.news.map(n => `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white flex justify-between items-center">
-            <div>
-              <span class="text-[10px] bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded">${n.category}</span>
-              <h5 class="text-xs font-bold text-slate-800 mt-1">${n.title}</h5>
-              <span class="text-[10px] text-slate-400">${n.date}</span>
-            </div>
-            <div class="flex items-center space-x-3">
-              <div class="flex items-center space-x-2 text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg">
-              <i class="fas fa-heart"></i>
-              <span>${n.likesCount || 0} Like</span>
-            </div>
-              </div>
-              <button onclick="deleteNews(`${n.id}`)" class="bg-slate-200 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center"><i class='fas fa-trash mr-1'></i> O'chirish</button>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    async function handlePostNews(e) {
-      e.preventDefault();
-      const payload = {
-        category: document.getElementById('news-category').value,
-        title: document.getElementById('news-title').value,
-        imageUrl: document.getElementById('news-image').value,
-        content: document.getElementById('news-content').value
-      };
-
-      const res = await apiRequest('/news', 'POST', payload);
-      if (res.success) {
-        showToast('Yangilik saytda eâ€™lon qilindi!', 'success');
-        document.getElementById('news-title').value = '';
-        document.getElementById('news-content').value = '';
-        loadNews();
-        loadStats();
-      } else {
-        showToast(res.message, 'error');
       }
     }
 
@@ -706,23 +925,22 @@
       const res = await apiRequest('/admin/notifications');
       if (res.success) {
         const container = document.getElementById('notifications-list');
-        if (!res.notifications.length) {
+        if (!res.notifications || !res.notifications.length) {
           container.innerHTML = '<div class="text-center py-6 text-slate-400 text-xs">Bildirishnomalar mavjud emas</div>';
           return;
         }
-
         container.innerHTML = res.notifications.map(item => `
           <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
             <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 rounded-full ${item.type === 'NEWS_LIKE' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'} flex items-center justify-center font-bold">
+              <div class="w-8 h-8 rounded-full ${item.type === 'NEWS_LIKE' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'} flex items-center justify-center font-bold shrink-0">
                 <i class="fas ${item.type === 'NEWS_LIKE' ? 'fa-heart' : 'fa-bell'}"></i>
               </div>
               <div>
-                <div class="font-bold text-slate-800">${item.title}</div>
-                <div class="text-slate-600 text-[11px]">${item.message}</div>
+                <div class="font-bold text-slate-800">${esc(item.title)}</div>
+                <div class="text-slate-600 text-[11px]">${esc(item.message)}</div>
               </div>
             </div>
-            <span class="text-[10px] text-slate-400">${new Date(item.createdAt).toLocaleTimeString('uz-UZ')}</span>
+            <span class="text-[10px] text-slate-400 shrink-0 ml-2">${new Date(item.createdAt).toLocaleTimeString('uz-UZ')}</span>
           </div>
         `).join('');
       }
@@ -731,10 +949,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       checkAdminAuth();
       initSSE((event) => {
-        if (event.type === 'NEW_APPEAL' || event.type === 'NEWS_LIKED' || event.type === 'NEW_QUESTION') {
+        if (sessionStorage.getItem('adolat_admin_unlocked') !== '1') return;
+        if (['NEW_APPEAL', 'NEWS_LIKED', 'NEW_QUESTION', 'APPEAL_REPLIED', 'APPEAL_STATUS_UPDATED'].includes(event.type)) {
           loadStats();
           loadNotifications();
-          if (event.type === 'NEW_APPEAL') loadAppeals();
+          if (event.type === 'NEW_APPEAL' || event.type === 'APPEAL_REPLIED' || event.type === 'APPEAL_STATUS_UPDATED') loadAppeals();
           if (event.type === 'NEW_QUESTION') loadQuestions();
           if (event.type === 'NEWS_LIKED') loadNews();
         }
@@ -743,4 +962,3 @@
   </script>
 </body>
 </html>
-
