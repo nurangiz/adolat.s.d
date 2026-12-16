@@ -1,7 +1,7 @@
 {
-  "name": "Adolat SDP - Raqamli Muloqot va Qabulxona",
-  "short_name": "Adolat SDP",
-  "description": "O‘zbekiston Adolat sotsial-demokratik partiyasi rasmiy raqamli portali, fuqarolar qabulxonasi va yuridik AI yordamchisi",
+  "name": "Xovos tumani Adolat SDP - Raqamli Qabulxona",
+  "short_name": "Xovos Adolat",
+  "description": "Xovos tumani Adolat sotsial-demokratik partiyasi rasmiy raqamli portali, fuqarolar qabulxonasi va yuridik AI yordamchisi",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",

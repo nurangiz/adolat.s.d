@@ -109,7 +109,7 @@ function addAdminChatId(chatId, silent = false) {
   if (!silent) {
     sendMessage(
       cid,
-      `🏛 <b>Siz "Adolat" SDP admin rejimiga muvaffaqiyatli ulandingiz!</b>\n\n` +
+      `🏛 <b>Siz Xovos tumani "Adolat" SDP admin rejimiga muvaffaqiyatli ulandingiz!</b>\n\n` +
       `Sizning Telegram ID: <code>${cid}</code>.\n` +
       `Endi fuqarolar yo‘llagan barcha murojaatlar, huquqiy savollar va bildirishnomalar sizga yuboriladi.`
     );
@@ -236,8 +236,8 @@ async function notifyAdminsNewsLike(newsItem, user) {
 async function sendReplyToCitizenTelegram(chatId, appeal, replyText) {
   try {
     const header = appeal && appeal.id && appeal.id !== 'admin'
-      ? `🏛 <b>"Adolat" SDP - #${escapeHtml(appeal.id)} murojaatingizga rasmiy javob:</b>\n\n`
-      : `🏛 <b>"Adolat" SDP - Rasmiy xabar:</b>\n\n`;
+      ? `🏛 <b>Xovos tumani "Adolat" SDP - #${escapeHtml(appeal.id)} murojaatingizga rasmiy javob:</b>\n\n`
+      : `🏛 <b>Xovos tumani "Adolat" SDP - Rasmiy xabar:</b>\n\n`;
     const msg =
       header +
       `Hurmatli ${escapeHtml((appeal && appeal.fullName) || 'Fuqaro')},\n` +
@@ -256,7 +256,7 @@ async function sendReplyToCitizenTelegram(chatId, appeal, replyText) {
 async function sendStatusNoticeToCitizenTelegram(chatId, appeal, statusLabel) {
   try {
     const msg =
-      `🏛 <b>"Adolat" SDP - Murojaat holati yangilandi</b>\n\n` +
+      `🏛 <b>Xovos tumani "Adolat" SDP - Murojaat holati yangilandi</b>\n\n` +
       `🆔 <b>Murojaat:</b> #${escapeHtml(appeal.id)} (${escapeHtml(appeal.subject || 'Umumiy')})\n` +
       `📊 <b>Yangi holat:</b> ${escapeHtml(statusLabel)}`;
     return await sendMessage(chatId, msg);
@@ -514,7 +514,7 @@ async function handleTelegramMessage(msg) {
 
     const res = await sendMessage(
       targetChatId,
-      `🏛 <b>"Adolat" SDP Ma’muriyatidan xabar:</b>\n\n${escapeHtml(text)}`
+      `🏛 <b>Xovos tumani "Adolat" SDP Ma’muriyatidan xabar:</b>\n\n${escapeHtml(text)}`
     );
 
     if (res && res.ok) {
@@ -689,7 +689,7 @@ async function handleTelegramMessage(msg) {
     const isAdmin = adminChatIds.has(chatId);
     const welcomeMsg =
       `Assalomu alaykum, muhtaram <b>${escapeHtml(name)}</b>!\n\n` +
-      `🏛 <b>O‘zbekiston "Adolat" sotsial-demokratik partiyasining rasmiy raqamli muloqot botiga xush kelibsiz!</b>\n\n` +
+      `🏛 <b>Xovos tumani "Adolat" sotsial-demokratik partiyasining rasmiy raqamli muloqot botiga xush kelibsiz!</b>\n\n` +
       `🎯 <b>Maqsadimiz:</b> Jamiyatda ijtimoiy adolat va qonun ustuvorligini ta’minlash, fuqarolarimizning har bir murojaati va huquqiy savoliga shaffof hamda tezkor yechim topish.\n\n` +
       `<i>Quyidagi menyu orqali kerakli xizmatni tanlang:</i>`;
 
@@ -700,7 +700,7 @@ async function handleTelegramMessage(msg) {
   // Partiya haqida
   if (text === 'ℹ️ Partiya haqida va Aloqa') {
     const info =
-      `🏛 <b>O‘zbekiston "Adolat" sotsial-demokratik partiyasi</b>\n\n` +
+      `🏛 <b>Xovos tumani "Adolat" sotsial-demokratik partiyasi</b>\n\n` +
       `🔹 <b>Shior:</b> "Kuch — adolatda!"\n` +
       `🔹 <b>Asosiy maqsad:</b> Huquqiy demokratik davlat, kuchli fuqarolik jamiyati va ijtimoiy adolatni qaror toptirish.\n\n` +
       `📞 <b>Ishonch telefoni:</b> +998 (71) 233-12-88\n` +
@@ -885,7 +885,7 @@ async function handleTelegramMessage(msg) {
       await sendMessage(chatId, 'Foydalanish: <code>/yozish ChatID Xabar matni</code>');
       return;
     }
-    const res = await sendMessage(targetId, `🏛 <b>"Adolat" SDP Ma’muriyatidan xabar:</b>\n\n${escapeHtml(msgText)}`);
+    const res = await sendMessage(targetId, `🏛 <b>Xovos tumani "Adolat" SDP Ma’muriyatidan xabar:</b>\n\n${escapeHtml(msgText)}`);
     if (res && res.ok) {
       await sendMessage(chatId, `✅ Xabar <code>${escapeHtml(targetId)}</code> ga yuborildi.`);
     } else {

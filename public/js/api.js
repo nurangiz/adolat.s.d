@@ -122,7 +122,7 @@ function ensureAuthModal() {
       <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 max-h-[92vh] overflow-y-auto">
         <div class="bg-red-700 p-5 text-white relative">
           <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-white/80 hover:text-white text-2xl leading-none">&times;</button>
-          <div class="text-xs uppercase tracking-wider text-red-200 font-bold mb-1">"Adolat" SDP Raqamli Tizimi</div>
+          <div class="text-xs uppercase tracking-wider text-red-200 font-bold mb-1">Xovos tumani "Adolat" SDP Raqamli Tizimi</div>
           <h3 class="text-xl font-black">Xush kelibsiz!</h3>
         </div>
         <div class="flex border-b border-slate-200 text-sm font-bold">
@@ -356,7 +356,7 @@ window.triggerAppInstall = async function () {
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
     if (outcome === 'accepted') {
-      showToast('Adolat SDP mobil ilovasi telefoningizga o‘rnatilmoqda!', 'success');
+      showToast('Xovos tumani Adolat SDP mobil ilovasi telefoningizga o‘rnatilmoqda!', 'success');
     }
     deferredInstallPrompt = null;
     return;
@@ -378,7 +378,7 @@ window.triggerAppInstall = async function () {
             <div class="flex items-center space-x-3">
               <img src="/images/icon-192.png" alt="Adolat SDP" class="w-10 h-10 rounded-xl shadow bg-white p-0.5">
               <div>
-                <h4 class="font-black text-base leading-tight">Adolat SDP Ilovasi</h4>
+                <h4 class="font-black text-base leading-tight">Xovos Adolat SDP Ilovasi</h4>
                 <span class="text-[11px] text-red-100">Telefonga ilova sifatida o‘rnatish</span>
               </div>
             </div>

@@ -69,7 +69,7 @@ function generateLegalAIResponse(questionText) {
       `2. <b>Huquqiy tahlil:</b> Siz bayon etgan holat yuzasidan O‘zbekiston qonunchiligida huquqiy himoya choralari mavjud. Har qanday shaxsning qonuniy manfaatlari cheklanishiga yo‘l qo‘yilmaydi.\n\n` +
       `3. <b>Amaliy qadamlar:</b>\n` +
       `• Vaziyat yuzasidan barcha yozma hujjatlar, dalillar va guvohlar ko‘rsatmalarini to‘plang;\n` +
-      `• O‘zbekiston "Adolat" SDP raqamli portali orqali rasmiy murojaat qoldiring yoki partiya deputatiga murojaat qiling;\n` +
+      `• Xovos tumani "Adolat" SDP raqamli portali orqali rasmiy murojaat qoldiring yoki partiya deputatiga murojaat qiling;\n` +
       `• Zarur hollarda tegishli davlat nazorati organi yoki fuqarolik/ma’muriy sudga da’vo arizasi kiritish lozim.\n\n` +
       `Partiyamiz huquqshunoslari sizga amaliy ko‘mak berishga doim tayyor.`,
     generatedBy: 'Adolat Yuridik Sun’iy Intellekti (AI)'
