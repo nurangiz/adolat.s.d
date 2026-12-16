@@ -446,10 +446,169 @@ function registerServiceWorker() {
   }
 }
 
+// Creator subtle watermark above footer & full-screen red showcase
+window.openCreatorScreen = function () {
+  let screen = document.getElementById('creator-red-screen');
+  if (!screen) {
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="creator-red-screen" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 sm:p-6 overflow-y-auto"
+           style="background: radial-gradient(circle at top right, #ef4444 0%, #b91c1c 42%, #7f1d1d 80%, #450a0a 100%);">
+        <!-- Decorative ambient glows -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+          <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-rose-400/20 blur-3xl"></div>
+          <div class="absolute -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full bg-amber-300/15 blur-3xl"></div>
+          <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        </div>
+
+        <!-- Close button -->
+        <button type="button" onclick="window.closeCreatorScreen()" aria-label="Yopish"
+                class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white flex items-center justify-center text-xl backdrop-blur-md transition shadow-lg">
+          <i class="fas fa-xmark"></i>
+        </button>
+
+        <!-- Main Showcase Card -->
+        <div id="creator-card-inner" class="relative z-10 max-w-xl w-full bg-white/10 backdrop-blur-xl border border-white/25 rounded-3xl p-6 sm:p-10 text-center text-white shadow-[0_25px_70px_rgba(0,0,0,0.45)] transform transition-all duration-300 scale-95 opacity-0 my-auto">
+          <div class="mx-auto w-24 h-16 sm:w-28 sm:h-20 flex items-center justify-center mb-4">
+            <img src="/images/creator-mark.jpg" alt="Creator Emblem"
+                 class="w-full h-full object-contain select-none"
+                 style="filter: grayscale(100%) invert(1) contrast(200%); mix-blend-mode: screen;">
+          </div>
+
+          <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-white/15 border border-amber-200/40 text-amber-100 text-[11px] font-bold tracking-widest uppercase mb-4">
+            <i class="fas fa-sparkles mr-1.5 text-amber-300"></i> Biz bilan ishlaganingizdan hursandmiz!
+          </div>
+
+          <p class="text-xs uppercase tracking-[0.22em] text-red-100/80 font-semibold mb-1.5">
+            Sayt yaratuvchisi
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-wide text-white leading-snug drop-shadow-sm mb-6">
+            NURULLAYEVA NURANGIZ<br class="hidden sm:inline"> NURBEK qizi
+          </h2>
+
+          <div class="h-px w-24 bg-gradient-to-r from-transparent via-amber-200/60 to-transparent mx-auto mb-6"></div>
+
+          <p class="text-xs font-bold uppercase tracking-widest text-red-100/90 mb-4">
+            Murojaat uchun
+          </p>
+
+          <div class="space-y-3 text-left max-w-sm mx-auto">
+            <a href="tel:+998955682010"
+               class="flex items-center justify-between bg-white/15 hover:bg-white/25 border border-white/20 rounded-2xl px-4 py-3 transition group">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-white text-red-700 flex items-center justify-center text-base shadow shrink-0">
+                  <i class="fas fa-phone"></i>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-red-100/80 font-semibold">Telefon raqam</div>
+                  <div class="text-sm sm:text-base font-extrabold text-white tracking-wide">955682010</div>
+                </div>
+              </div>
+              <i class="fas fa-arrow-right text-xs text-white/60 group-hover:translate-x-1 transition"></i>
+            </a>
+
+            <a href="https://t.me/nur080910" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between bg-white/15 hover:bg-white/25 border border-white/20 rounded-2xl px-4 py-3 transition group">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-white text-sky-600 flex items-center justify-center text-lg shadow shrink-0">
+                  <i class="fab fa-telegram-plane"></i>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-red-100/80 font-semibold">Telegram</div>
+                  <div class="text-sm sm:text-base font-extrabold text-white">@nur080910</div>
+                </div>
+              </div>
+              <i class="fas fa-arrow-right text-xs text-white/60 group-hover:translate-x-1 transition"></i>
+            </a>
+
+            <a href="https://instagram.com/nurullayeva_nurangiz" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between bg-white/15 hover:bg-white/25 border border-white/20 rounded-2xl px-4 py-3 transition group">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-white text-rose-600 flex items-center justify-center text-lg shadow shrink-0">
+                  <i class="fab fa-instagram"></i>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-red-100/80 font-semibold">Instagram</div>
+                  <div class="text-sm sm:text-base font-extrabold text-white">@nurullayeva_nurangiz</div>
+                </div>
+              </div>
+              <i class="fas fa-arrow-right text-xs text-white/60 group-hover:translate-x-1 transition"></i>
+            </a>
+          </div>
+
+          <div class="mt-7">
+            <button type="button" onclick="window.closeCreatorScreen()"
+                    class="px-7 py-2.5 rounded-full bg-white text-red-800 hover:bg-red-50 font-bold text-xs shadow-lg transition">
+              Saytga qaytish
+            </button>
+          </div>
+        </div>
+      </div>
+    `);
+    screen = document.getElementById('creator-red-screen');
+    screen.addEventListener('click', (ev) => {
+      if (ev.target === screen) window.closeCreatorScreen();
+    });
+  }
+
+  screen.classList.remove('hidden');
+  screen.classList.add('flex');
+  requestAnimationFrame(() => {
+    const inner = document.getElementById('creator-card-inner');
+    if (inner) {
+      inner.classList.remove('scale-95', 'opacity-0');
+      inner.classList.add('scale-100', 'opacity-100');
+    }
+  });
+};
+
+window.closeCreatorScreen = function () {
+  const screen = document.getElementById('creator-red-screen');
+  const inner = document.getElementById('creator-card-inner');
+  if (!screen) return;
+  if (inner) {
+    inner.classList.add('scale-95', 'opacity-0');
+    inner.classList.remove('scale-100', 'opacity-100');
+  }
+  setTimeout(() => {
+    screen.classList.add('hidden');
+    screen.classList.remove('flex');
+  }, 200);
+};
+
+function injectCreatorMark() {
+  if (window.location.pathname.includes('admin.html')) return;
+  if (document.getElementById('creator-watermark-wrap')) return;
+
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+
+  const wrapHtml = `
+    <div id="creator-watermark-wrap" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end pb-2 pt-1 pointer-events-none">
+      <button type="button" onclick="window.openCreatorScreen()" aria-label="Sayt yaratuvchisi"
+              class="pointer-events-auto group p-1.5 rounded-xl opacity-[0.18] hover:opacity-70 focus:opacity-70 transition-all duration-300 cursor-pointer"
+              title="Muallif">
+        <img src="/images/creator-mark.jpg" alt="NN"
+             class="w-12 h-9 sm:w-14 sm:h-10 object-contain select-none mix-blend-multiply group-hover:scale-105 transition-transform duration-300">
+      </button>
+    </div>
+  `;
+  footer.insertAdjacentHTML('beforebegin', wrapHtml);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const screen = document.getElementById('creator-red-screen');
+    if (screen && !screen.classList.contains('hidden')) {
+      window.closeCreatorScreen();
+    }
+  }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   ensureAuthModal();
   updateNavBar();
   injectMobileBottomNav();
+  injectCreatorMark();
   registerServiceWorker();
 
   // Show PWA install button if not already running in standalone app mode

@@ -1,5 +1,5 @@
 // Adolat SDP Service Worker (PWA Mobile App)
-const CACHE_NAME = 'adolat-sdp-v3';
+const CACHE_NAME = 'adolat-sdp-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -10,7 +10,8 @@ const STATIC_ASSETS = [
   '/cabinet.html',
   '/manifest.json',
   '/images/icon-192.png',
-  '/images/icon-512.png'
+  '/images/icon-512.png',
+  '/images/creator-mark.jpg'
 ];
 
 self.addEventListener('install', (e) => {
